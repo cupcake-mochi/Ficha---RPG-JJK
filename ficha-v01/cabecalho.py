@@ -100,7 +100,15 @@ def trocas(layout):
             continue
         for r in a["celulas"]:
             if isinstance(r[1], str) and r[1].startswith("=") and velho.search(r[1]):
-                cel.setdefault(a["nome"], {})[r[0]] = (velho.sub(novo, r[1]), r[2])
+                f_ = velho.sub(novo, r[1])
+                if '"Nº M-"' in f_:
+                    # 28/11/2026 (L.4 do pente final): o nome só com espaços conta como vazio ("····"), e não
+                    # "Nº M-1.0-   "
+                    cru = f'IF({novo}="","····",UPPER(LEFT({novo},4)))'
+                    if f_.count(cru) != 1:
+                        raise SystemExit("cabecalho: o número da CARTEIRA mudou de forma")
+                    f_ = f_.replace(cru, f'IF(TRIM({novo})="","····",UPPER(LEFT(TRIM({novo}),4)))')
+                cel.setdefault(a["nome"], {})[r[0]] = (f_, r[2])
     sai = [m for m in ficha["mescladas"] if ix._lc(m.split(":")[1])[0] <= ULTIMA_LINHA and ix._lc(m.split(":")[0])[1] > 2]
     entra = [f"{a}:{b}" for a, b in (C_MARCA, C_TITULO, C_APOIO, C_NOME, C_QUEM)]
     alturas_sai = [a[0] for a in ficha["linhas_alt"] if a[0] <= ULTIMA_LINHA]

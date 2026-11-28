@@ -4220,12 +4220,13 @@ function repintarBordas_(ss, paraRegua, soAba, parte) {
 }
 
 /** Rótulos públicos estáveis; não altera a edição interna da ANALISE. */
-var R53_VERSAO_PUBLICA_ = [{"aba":"CARTEIRA","linha":2,"coluna":34,"antes":"=\"Nº M-\"&DADOS!$B$1&\"-\"&IF(FICHA!$AB$2=\"\",\"····\",UPPER(LEFT(FICHA!$AB$2,4)))","depois":"=\"Nº M-\"&\"1.0\"&\"-\"&IF(FICHA!$AB$2=\"\",\"····\",UPPER(LEFT(FICHA!$AB$2,4)))"},{"aba":"FICHA","linha":4,"coluna":8,"antes":"=DADOS!$F$1&\" · \"&IF(DADOS!$B$1=DADOS!$D$1,\"v\"&DADOS!$B$1&\" · em dia\",\"⚠ v\"&DADOS!$B$1&\" · a atual é a v\"&DADOS!$D$1)","depois":"=DADOS!$F$1&\" · v1.0\""}];
+var R53_VERSAO_PUBLICA_ = [{"aba":"CARTEIRA","linha":2,"coluna":34,"antes":"=\"Nº M-\"&DADOS!$B$1&\"-\"&IF(TRIM(FICHA!$AB$2)=\"\",\"····\",UPPER(LEFT(TRIM(FICHA!$AB$2),4)))","depois":"=\"Nº M-\"&\"1.0\"&\"-\"&IF(TRIM(FICHA!$AB$2)=\"\",\"····\",UPPER(LEFT(TRIM(FICHA!$AB$2),4)))","aceita":["=\"Nº M-\"&DADOS!$B$1&\"-\"&IF(FICHA!$AB$2=\"\",\"····\",UPPER(LEFT(FICHA!$AB$2,4)))","=\"Nº M-\"&\"1.0\"&\"-\"&IF(FICHA!$AB$2=\"\",\"····\",UPPER(LEFT(FICHA!$AB$2,4)))"]},{"aba":"FICHA","linha":4,"coluna":8,"antes":"=DADOS!$F$1&\" · \"&IF(DADOS!$B$1=DADOS!$D$1,\"v\"&DADOS!$B$1&\" · em dia\",\"⚠ v\"&DADOS!$B$1&\" · a atual é a v\"&DADOS!$D$1)","depois":"=DADOS!$F$1&\" · v1.0\""}];
 function r53AjustarVersaoPublica_(abas) {
  var plano=R53_VERSAO_PUBLICA_.map(function(p){
   var a=abas.filter(function(a){return a.nome===p.aba;})[0];
   var rows=a&&a.vals.filter(function(v){return v[0]===p.linha&&v[1]===p.coluna;});
-  if(!rows||rows.length!==1||[p.antes,p.depois].indexOf(rows[0][2])<0)throw Error('Versão pública: molde divergente em '+p.aba);
+  // 28/11/2026 (L.4): o número da CARTEIRA passou a usar TRIM; o módulo antigo das oficiais ainda traz a forma de antes.
+  if(!rows||rows.length!==1||[p.antes,p.depois].concat(p.aceita||[]).indexOf(rows[0][2])<0)throw Error('Versão pública: molde divergente em '+p.aba);
   return {row:rows[0],novo:p.depois};
  });
  var n=0;plano.forEach(function(p){if(p.row[2]!==p.novo){p.row[2]=p.novo;n++;}});return n;
