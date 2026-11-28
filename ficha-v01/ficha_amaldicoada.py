@@ -1067,6 +1067,9 @@ def trocas(layout, CAT=None, TEC=None):
     zz = lambda k, n: f"${L(cZ + k)}{n}"
     cz = G["cols_zero"]
     zero_c = [{k: _a1(C(v[0]), G["zero_ini"] + i) for k, v in cz.items()} for i in range(N_ZERO)]
+    # 28/11/2026 (bug 5 do pente final): o menu escreve a opção inteira ("Longe · um degrau"), e não só o nome; a
+    # Melhoria vale pelo nome antes do " · "
+    e_a = lambda x, nome: f'OR({x}="{nome}",LEFT({x},{len(nome) + 3})="{nome} · ")'
     abre_no = lambda i: next(n for n, q in zip(R["zero"]["niveis"], R["zero"]["quantos"]) if q >= i + 1)
     FORMAS5 = D.faixa("formas")
     D.tabela("carta_zero", ["classe 0 anotada", "forma da classe 0", "melhoria da classe 0", "restrição da classe 0", "linha da forma",
@@ -1079,8 +1082,8 @@ def trocas(layout, CAT=None, TEC=None):
                (lambda n, i=i: f'=IF({i + 1}>{H["classe 0 quantos"]},"Nível {abre_no(i)}",IF({zz(4, n)}=0,"",IF(INDEX({forma_col(6)},{zz(4, n)})>=2,"—",'
                                f'{zz(5, n)}&"d8 = "&FLOOR({zz(5, n)}*4.5,1))))'),
                (lambda n, i=i: f'=IF(OR({i + 1}>{H["classe 0 quantos"]},{zz(4, n)}=0),"",INDEX({ALC1},({zz(4, n)}-1)*3+1,'
-                               f'1+IF(OR(AND({zz(2, n)}="Longe",INDEX({forma_col(9)},{zz(4, n)})<>2),AND({zz(2, n)}="Maior",INDEX({forma_col(9)},{zz(4, n)})>=2)),1,0))&'
-                               f'INDEX({ALC2},({zz(4, n)}-1)*3+1,1+IF(AND({zz(2, n)}="Longe",INDEX({forma_col(10)},{zz(4, n)})=1),1,0)))')]
+                               f'1+IF(OR(AND({e_a(zz(2, n), "Longe")},INDEX({forma_col(9)},{zz(4, n)})<>2),AND({e_a(zz(2, n), "Maior")},INDEX({forma_col(9)},{zz(4, n)})>=2)),1,0))&'
+                               f'INDEX({ALC2},({zz(4, n)}-1)*3+1,1+IF(AND({e_a(zz(2, n), "Longe")},INDEX({forma_col(10)},{zz(4, n)})=1),1,0)))')]
               for i, z_ in enumerate(zero_c)])
     # --- os saltos da linha 7: o Codigo.gs escreve a ligação de cada um no acabamento, com o número da aba
     cs = _cols_dos_saltos()

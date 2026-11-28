@@ -51,7 +51,8 @@ def aplica(layout, tr):
             mel, forma = (R.ref(amal, (g['cel'][k][0] if isinstance(g['cel'][k], list) else g['cel'][k])) for k in ('mel', 'forma'))
             pos = alvo('alcance')
             antes = cells['DADOS_AM'][pos][1]
-            beneficio = ','.join(f'{mel}="{nome}"' for nome in ('Guarda', 'Impulso', 'Firmeza'))
+            # 28/11/2026 (bug 5 do pente final): o menu escreve a opção inteira ("Firmeza · perícia"); vale o nome
+            beneficio = ','.join(f'{mel}="{nome}",LEFT({mel},{len(nome) + 3})="{nome} · "' for nome in ('Guarda', 'Impulso', 'Firmeza'))
             mudar('DADOS_AM', pos, f'=IF(OR({beneficio}),IF({forma}="Toque","1,5 m","4,5 m"),{antes[1:]})')
             if g in extras:
                 continue
