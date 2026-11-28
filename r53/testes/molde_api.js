@@ -23,7 +23,7 @@ for (const [aba, r, c, , depois] of plano) {
 n++;
 
 // 2. O plano é a cadeia composta dos deltas (primeiro antes, último depois) e o #119 aplicado nas 225 da DADOS_CUSTOM.
-const ordem = ['buff_decimal', 'pontos_ficha', 'aviso_atributo', 'menu_oficios', 'especializacao', 'texto_extra', 'corte_xp_missao'];
+const ordem = ['buff_decimal', 'pontos_ficha', 'aviso_atributo', 'menu_oficios', 'especializacao', 'texto_extra', 'corte_xp_missao', 'pente_final_oficiais'];
 const cadeia = new Map();
 for (const f of ordem) for (const x of JSON.parse(fs.readFileSync(path.join(D, f + '_delta.json'), 'utf8'))) {
   if (x.addr || !['FICHA', 'FICHA PESSOAL', 'DADOS_CONFIG'].includes(x.aba)) continue;

@@ -38,7 +38,7 @@ var ABAS_PERSONAGEM_TALENTOS = [
     "paleta_fixa":true,
     "caixas":[[15,2,23]],
     "depois":"GLOSSÁRIO",
-    "geracao":"9e5ebb7698b069aa",
+    "geracao":"0374dbdb274c1459",
     "arquivo":"TalentosPersonagem.gs"
   }
 ];
