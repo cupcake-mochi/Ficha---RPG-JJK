@@ -17,7 +17,8 @@ for (const c of p.CORPO) assert.ok(ak14.depois.includes(`$${c.replace(/\d+$/, ''
 assert.ok(ak14.depois.includes('"Ponto fora de 0 a 6"'));
 
 // O modelo gerado bate com o depois; a camada se descasca de volta ao antes, atomicamente.
-const abas = ler('apps-script');
+// 28/11/2026: a camada do pente final (texto no atributo e L.4) vem depois desta; sai primeiro.
+const abas = require('../diagnostico-android/preparar_pente_final_oficiais').reverterModelo(ler('apps-script'));
 const ficha = () => expandir(abas.find(a => a.nome === 'FICHA'));
 for (const d of delta) assert.equal(ficha().get(d.r + ':' + d.c), d.depois, 'Modelo e plano divergem');
 const errado = structuredClone(abas);
