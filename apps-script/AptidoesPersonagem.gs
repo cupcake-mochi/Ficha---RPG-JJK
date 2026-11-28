@@ -72,7 +72,7 @@ var ABAS_PERSONAGEM_APTIDOES = [
     "paleta_fixa":true,
     "caixas":[[17,2,34],[25,2,34],[27,2,34]],
     "depois":"GLOSSÁRIO",
-    "geracao":"cb19dd6d73a12905",
+    "geracao":"9e5ebb7698b069aa",
     "arquivo":"AptidoesPersonagem.gs"
   }
 ];

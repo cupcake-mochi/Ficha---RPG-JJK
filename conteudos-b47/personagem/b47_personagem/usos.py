@@ -36,6 +36,7 @@ def aplicar(layout,tr,livro,contexto):
     def lookup(k,n,default='""'):
         src=intervalo(t['aba'],t['colunas'][k],t['total'])
         return f'IFERROR(INDEX({src},MATCH({criterio(n)},{nomes},0)),{default})'
+    PROPRIAS=('Aptidão Própria','Bênção Própria')
     headers=['aptidão escolhida','identidade herdada','grupo da aquisição','avisos de aquisição','escolhas consumidas']
     for i,h in enumerate(headers):por(L(start+i)+'1',h)
     for n,g in enumerate(fam['aptidoes_c'],1):
@@ -44,7 +45,9 @@ def aplicar(layout,tr,livro,contexto):
         erro='$'+L(start+3)+str(r)
         por(L(start)+str(r),'='+fa._A(g['nome'],fa.AM)+'&""')
         por(L(start+1)+str(r),f'=IF({nome}="","",IF({lookup("identidade",nome)}="",{nome},{lookup("identidade",nome)}))')
-        por(L(start+2)+str(r),f'=IF(LEFT({ident},16)="Aptidão Própria (","Aptidão Própria",IF(LEFT({ident},15)="Bênção Própria (","Bênção Própria",{ident}))')
+        # 28/11/2026 (bug 7 do pente final): o corte tinha uma letra a menos ("Aptidão Própria (" tem 17), e as duas
+        # Próprias (CE 1 e CE 2) nunca caíam no mesmo grupo. O livro (R68) dá uma só de cada por personagem
+        por(L(start+2)+str(r),'='+''.join(f'IF(LEFT({ident},{len(p_)+2})="{p_} (","{p_}",' for p_ in PROPRIAS)+ident+')'*len(PROPRIAS))
         tipo=lookup('tipo',nome)
         ce=lookup('ce',nome,'0')
         minimo=lookup('refino_minimo',nome,'1')
@@ -61,7 +64,8 @@ def aplicar(layout,tr,livro,contexto):
             falta(f'{refino}<{minimo}','Refino/Lapidação mínimo não atendido')]
         if r>2:
             prev='$'+L(start+2)+'$2:'+grupo
-            checks.append(f'IF(COUNTIF({prev},{criterio(grupo)})>1,"Aptidão/Bênção repetida","")')
+            repetida=''.join(f'IF({grupo}="{p_}","{p_}: uma só na ficha",' for p_ in PROPRIAS)+'"Aptidão/Bênção repetida"'+')'*len(PROPRIAS)
+            checks.append(f'IF(COUNTIF({prev},{criterio(grupo)})>1,{repetida},"")')
         for a in livro['aptidao']:
             cond=f'{ident}={q(a["identidade"])}'
             for pred in a.get('predecessoras',()):

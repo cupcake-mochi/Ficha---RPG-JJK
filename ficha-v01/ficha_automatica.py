@@ -652,6 +652,15 @@ def trocas(layout, CAT=None):
     menus_novos = {"FICHA": [{"onde": TROCA_ARMA, "tipo": "list",
                               "formula": '"Não trocou,1 arma (-2 pericias),2 armas (-4 pericias)"',
                               "vazio_ok": True, "mostra_seta": True}]}
+    # 28/11/2026 (1.9 do pente final): os pontos de Corpo vão de 0 a 6; o 7 do menu sempre caía em "Ponto fora de 0 a 6".
+    # O Marco Escolhido, que dividia o menu com eles, segue de 0 a 7 (o Refino chega a 7)
+    corpo_cels = [idx["corpo_" + n] for n, _, _ in ix.ATRS]
+    menu_07 = [m for m in ficha["menus"] if m["formula"] == '"0,1,2,3,4,5,6,7"' and set(corpo_cels) <= set(m["onde"].split())]
+    if len(menu_07) != 1 or menu_07[0]["onde"] in menus_troca:
+        raise SystemExit("ficha_automatica: o menu de 0 a 7 dos pontos de Corpo mudou de lugar")
+    menus_troca[menu_07[0]["onde"]] = " ".join(x for x in menu_07[0]["onde"].split() if x not in corpo_cels)
+    menus_novos["FICHA"].append({"onde": " ".join(corpo_cels), "tipo": "list", "formula": '"0,1,2,3,4,5,6"',
+                                 "vazio_ok": True, "mostra_seta": True})
     return {"celulas": cel, "mescladas_sai": {"FICHA": merges_sai}, "mescladas": {"FICHA": merges_entra},
             "menus_troca": {"FICHA": menus_troca}, "menus_formula": menus_formula, "menus_novos": menus_novos, "contas": H,
             "caixas": {"pericias": PER_T, "oficios": OFI_T, "testes": TR_T, "pericias_espec": PER_E, "oficios_espec": OFI_E,

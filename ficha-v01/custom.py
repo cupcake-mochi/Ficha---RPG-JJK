@@ -182,7 +182,7 @@ def desenha(layout, tr=None):
    label=f'J{r+5+i}'
    note='Campos por tipo: '+'; '.join(k+': '+(v[i] or 'não usado') for k,v in CAMPOS.items())+'.'
    if i<4:note+=' Origem: quatro opções distintas, escolha uma ao criar o personagem.'
-   if i==0:note+=' Marcante própria: só Restrição corporal ou Origem criada do zero; base do livro mantém opções publicadas (R52).'
+   if i==0:note+=' Marcante própria: só Restrição corporal ou Origem criada do zero; base do livro mantém opções publicadas.'
    if i==5:note+=' BASE DO LIVRO = Nenhuma permite criar do zero; rota própria, sem herdar benefícios exclusivos.'
    put(label,'='+escolha(t,{k:texto(v[i]) for k,v in CAMPOS.items()}),'rotulo',f'K{r+5+i}',note)
    put(c,None,'entrada',f'O{r+5+i}',note)
@@ -487,7 +487,7 @@ def integra(layout,tr,fp):
  # Pasted legacy names are diagnosed too; never describe an illegal selection as created.
  freq=G['cap_freq'][0];old=cells['FICHA PESSOAL'][freq][1];mn=ref(G['cap_menu'][0],'FICHA PESSOAL')
  put('FICHA PESSOAL',freq,f'=IF(AND({mn}<>"",COUNTIF({cmenu},{mn})=0),"⚠ Marcante inválida para esta Origem; escolha uma opção do menu.",{old[1:]})')
- pessoal.setdefault('notas',{})[G['cap_menu'][0]]='R52: use uma marcante publicada da Origem ou da BASE DO LIVRO. Marcante própria somente para Restrição corporal ou Origem do zero (BASE DO LIVRO = Nenhuma). Cadastre no CONTEÚDO CUSTOM ou use a opção criada com o mestre quando disponível. Menores e Legados de história continuam personalizáveis.'
+ pessoal.setdefault('notas',{})[G['cap_menu'][0]]='Use uma marcante publicada da Origem ou da BASE DO LIVRO. Marcante própria somente para Restrição corporal ou Origem do zero (BASE DO LIVRO = Nenhuma). Cadastre no CONTEÚDO CUSTOM ou use a opção criada com o mestre quando disponível. Menores e Legados de história continuam personalizáveis.'
 
  # Origin menu adds only usable custom definitions, not capabilities or tools.
  ori_col=97;bookmenu=[]

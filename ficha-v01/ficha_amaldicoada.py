@@ -854,12 +854,12 @@ def trocas(layout, CAT=None, TEC=None):
         ines, cert = P("lg"), P("mr")
         lim = f'INDEX({D.faixa("classe", so=7)},{Cc})'
         erros = [
-            _se(f'AND({P("liberação")}=1,{P("vaga")}>{LIBS})', f'"O nível "&{NIV}&" dá "&{LIBS}&" Liberação Máxima"'),
+            _se(f'AND({P("liberação")}=1,{P("vaga")}>{LIBS})', f'"O nível "&{NIV}&" dá "&{LIBS}&IF({LIBS}=1," Liberação Máxima"," Liberações Máximas")'),
             _se(f"{Cc}>{MAXC}", f'"Classe "&{Cc}&": o nível "&{NIV}&" libera até a "&{MAXC}'),
             _se(f'{P("x0")}=1', f'"Família Fechada: a Forma "&{forma}'),
             _se(f'{P("nm")}>{lim}', f'{P("nm")}&" Melhorias: a Classe "&{Cc}&" aceita "&{lim}'),
             _se(f'{P("nr")}>{N_RES}', f'{P("nr")}&" Restrições"&IF({P("emb")}=1,", contando a que a Forma "&{forma}&" já traz","")&": o limite é {N_RES}"'),
-            _se(f'{P("s")}<0', f'"Orçamento estourado: faltam "&(-{P("s")})&IF({P("s")}<-1," pontos"," ponto")'),
+            _se(f'{P("s")}<0', f'IF({P("s")}<-1,"Orçamento estourado: faltam "&(-{P("s")})&" pontos","Orçamento estourado: falta 1 ponto")'),
             _se(f'AND({ines}=1,{cert}=1)', '"Inescapável e Certeiro: marque só um"'),
             _se(f'AND({ines}=1,OR({P("nm")}>1,{P("nr")}>0))', '"Inescapável não aceita outra peça"'),
             _se(f'AND({P("liberação")}=1,{Cc}<{R["liberacao"]["classe_minima"]})',
@@ -898,8 +898,11 @@ def trocas(layout, CAT=None, TEC=None):
         o["q1"] = f'=IF({lf}=0,"",INDEX({ALC1},{na_tabela},1)&INDEX({ALC2},{na_tabela},1))'
         alc = f'{_A(cel["alcance"], AM)}&""'
         o["alcance"] = f'=IF({P("tem")}=0,"",IF({alc}="",{P("q1")},{alc}))'
+        # 28/11/2026 (D1 do pente final): a conta mostra o resultado das parcelas, com o negativo ("3 − 4 = −1 ponto"), e
+        # não o 0 em que o orçamento estourado corta; o aviso diz quanto falta
+        tot = f'({P("s")}+{P("liberação")}*{Cc})'
         o["conta"] = (f'=IF({P("tem")}=0,"",3*{Cc}&" − "&{P("g")}&IF({P("usa")}>0," + "&{P("usa")},"")&IF({P("liberação")}=1," + "&{Cc},"")'
-                      f'&" = "&{P("d")}&IF({P("d")}=1," ponto"," pontos")&" · teto "&4*{Cc}&" dados"'
+                      f'&" = "&IF({tot}<0,"−"&(-{tot}),{tot})&IF(ABS({tot})=1," ponto"," pontos")&" · teto "&4*{Cc}&" dados"'
                       f'&IF({P("q1")}<>""," · alcance base "&{P("q1")},""))')
         o["ampliar"] = (f'=IF({P("tem")}=0,"","Melhorias: "&{P("nm")}&" de "&{lim}&" · Restrições: "&{P("nr")}&" de {N_RES}"'
                         f'&IF({P("emb")}=1," (a Forma já traz uma)",""))')
@@ -1067,6 +1070,9 @@ def trocas(layout, CAT=None, TEC=None):
     zz = lambda k, n: f"${L(cZ + k)}{n}"
     cz = G["cols_zero"]
     zero_c = [{k: _a1(C(v[0]), G["zero_ini"] + i) for k, v in cz.items()} for i in range(N_ZERO)]
+    # 28/11/2026 (bug 5 do pente final): o menu escreve a opção inteira ("Longe · um degrau"), e não só o nome; a
+    # Melhoria vale pelo nome antes do " · "
+    e_a = lambda x, nome: f'OR({x}="{nome}",LEFT({x},{len(nome) + 3})="{nome} · ")'
     abre_no = lambda i: next(n for n, q in zip(R["zero"]["niveis"], R["zero"]["quantos"]) if q >= i + 1)
     FORMAS5 = D.faixa("formas")
     D.tabela("carta_zero", ["classe 0 anotada", "forma da classe 0", "melhoria da classe 0", "restrição da classe 0", "linha da forma",
@@ -1079,8 +1085,8 @@ def trocas(layout, CAT=None, TEC=None):
                (lambda n, i=i: f'=IF({i + 1}>{H["classe 0 quantos"]},"Nível {abre_no(i)}",IF({zz(4, n)}=0,"",IF(INDEX({forma_col(6)},{zz(4, n)})>=2,"—",'
                                f'{zz(5, n)}&"d8 = "&FLOOR({zz(5, n)}*4.5,1))))'),
                (lambda n, i=i: f'=IF(OR({i + 1}>{H["classe 0 quantos"]},{zz(4, n)}=0),"",INDEX({ALC1},({zz(4, n)}-1)*3+1,'
-                               f'1+IF(OR(AND({zz(2, n)}="Longe",INDEX({forma_col(9)},{zz(4, n)})<>2),AND({zz(2, n)}="Maior",INDEX({forma_col(9)},{zz(4, n)})>=2)),1,0))&'
-                               f'INDEX({ALC2},({zz(4, n)}-1)*3+1,1+IF(AND({zz(2, n)}="Longe",INDEX({forma_col(10)},{zz(4, n)})=1),1,0)))')]
+                               f'1+IF(OR(AND({e_a(zz(2, n), "Longe")},INDEX({forma_col(9)},{zz(4, n)})<>2),AND({e_a(zz(2, n), "Maior")},INDEX({forma_col(9)},{zz(4, n)})>=2)),1,0))&'
+                               f'INDEX({ALC2},({zz(4, n)}-1)*3+1,1+IF(AND({e_a(zz(2, n), "Longe")},INDEX({forma_col(10)},{zz(4, n)})=1),1,0)))')]
               for i, z_ in enumerate(zero_c)])
     # --- os saltos da linha 7: o Codigo.gs escreve a ligação de cada um no acabamento, com o número da aba
     cs = _cols_dos_saltos()
@@ -1479,7 +1485,10 @@ def aba(layout, tr):
           f'IF({ROTA}=3,"Fere maldição: o Corpo Amaldiçoado tem Canalizar Energia",IF({ROTA}=4,IF({menu_rota}="","",'
           f'IF({menu_rota}="{EQUIPAMENTO[2]}","Não fere maldição: só as Katas ferem","Fere maldição")),"—")))')
     for i, (c1, c2) in enumerate((("D", "H"), ("J", "N"), ("P", "T"))):
-        f.add("rot", c1, t + 2, c2, t + 2, f'=IF({ARMA}=1,"GRUPO {i + 1}","—")', NOTAS["grupos"] if i == 0 else None)
+        # 28/11/2026 (D4 do pente final): o R68 pede três categorias diferentes; o grupo repetido acende o rótulo
+        g_ = f"{c1}{t + 3}"
+        f.add("rot", c1, t + 2, c2, t + 2, f'=IF({ARMA}=1,IF(AND({g_}<>"",COUNTIF(D{t + 3}:T{t + 3},{g_})>1),"{T_ERRO} GRUPO {i + 1} REPETIDO","GRUPO {i + 1}"),"—")',
+              NOTAS["grupos"] if i == 0 else None)
         assert f.add("cel", c1, t + 3, c2, t + 3) == G["grupos_menu"][i]
         f.menu(G["grupos_menu"][i], D.faixa("grupos", so=3, aba=DA))
         assert f.add("cel", c1, t + 4, c2, t + 4,

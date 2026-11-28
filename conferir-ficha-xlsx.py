@@ -1799,12 +1799,12 @@ checa("cada pacto tem o menu do tamanho do ganho, com os quatro da régua e a Pr
 _iv46 = wb["INVOCAÇÕES"]
 _ofi46 = [c_ for l_ in _iv46.iter_rows() for c_ in l_ if c_.value == "OFÍCIO COMPATÍVEL"]
 _liv46 = json.load(open("ficha-v01/invocacao-do-livro.json", encoding="utf-8"))
-# 08/11/2026 (AQ01): a evolução da Criação segue o livro R66 ("As criadas não sobem de nível junto com você",
-# ficha-v01/aquisicao-criacao-r66.json), e não mais o R44 (acompanhava o nível até o fim da Classe)
-checa("as 12 fichas da INVOCAÇÕES têm o ofício compatível, e a criada conserva o nível de fabricação (R44, item 188; R66, AQ01)",
-      len(_ofi46) == 12 and any(a_["nome"] == "Criação" and not a_["acompanha"] and not a_["ate_o_fim_da_classe"] for a_ in _liv46["aquisicoes"])
-      and any("criada conserva o nível de fabricação" in t for t in _notas45["INVOCAÇÕES"])
-      and not any("acompanha o seu nível até o último nível da Classe" in t for t in _notas45["INVOCAÇÕES"]), f"{len(_ofi46)} caixas")
+# 28/11/2026 (T45): a evolução da Criação volta ao livro (R68, Aquisição): a criada acompanha o nível de quem invoca
+# até o último nível da Classe dela. O AQ01 (08/11) tinha trocado pela regra do R66, que o livro não traz mais
+checa("as 12 fichas da INVOCAÇÕES têm o ofício compatível, e a criada acompanha o nível até o fim da Classe dela (R44, item 188; R68)",
+      len(_ofi46) == 12 and any(a_["nome"] == "Criação" and a_["acompanha"] and a_["ate_o_fim_da_classe"] for a_ in _liv46["aquisicoes"])
+      and any("acompanha o seu nível até o último nível da Classe" in t for t in _notas45["INVOCAÇÕES"])
+      and not any("criada conserva o nível de fabricação" in t for t in _notas45["INVOCAÇÕES"]), f"{len(_ofi46)} caixas")
 checa("a Levanta, no arquivo de dados, encerra Morrendo abaixo do tratamento necessário (R50)",
       "encerra Morrendo mesmo abaixo do tratamento necessário" in CAT["melhorias"]["Levanta"]["efeito"])
 checa("o menu de Origem tem o Híbrido e os dois ramos da Restrição Celestial com o nome do livro, e nenhum Feto",

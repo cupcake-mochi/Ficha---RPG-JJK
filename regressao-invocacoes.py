@@ -610,7 +610,7 @@ c = carta("recusa", "esp", 1)
 checa("habilidade num lugar que só abre no nível 4", "Este lugar abre no nível 4" in c["avisos"] and c["titulo"] == "ESPECIAL 2 · ABRE NO NÍVEL 4", f'{c["titulo"]} | {c["avisos"]}')
 c = carta("recusa", "ext", 0)
 checa("orçamento estourado: uma condição Pesada e uma Melhoria Média de Controle numa Classe 1 (2 + 1 contra 2 pontos)",
-      "Orçamento estourado: faltam 1 ponto" in c["avisos"], str(c["avisos"]))
+      "Orçamento estourado: falta 1 ponto" in c["avisos"], str(c["avisos"]))
 checa("quatro Famílias sem Trilha: acende; com Parceria, não", le("quatro famílias")(G["fam_rot"]).startswith(fi.T_ERRO) and
       le("quatro famílias, Parceria")(G["fam_rot"]) == "FAMÍLIAS · 4 ABERTAS", f'{le("quatro famílias")(G["fam_rot"])} | {le("quatro famílias, Parceria")(G["fam_rot"])}')
 

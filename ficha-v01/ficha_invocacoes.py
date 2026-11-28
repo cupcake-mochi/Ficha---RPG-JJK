@@ -400,9 +400,10 @@ def trocas(layout, cor_da_barra=None):
              [[t["nome"], t["ce"], t["faz"], t["nome"] if t["ce"] == 1 else ""] for t in R["talentos"]])
     TALENTOS = D.faixa("talentos")
     D.tabela("tipos", ["tipo de entidade"], [[t["nome"]] for t in LIV["tipos"]])
-    # AQ01/R66: 1 acompanha o invocador; 0 conserva o nível obtido/fabricado.
+    # o que a aquisição faz com o nível: 1 acompanha o seu, 0 conserva o de quando foi obtida, 2 acompanha o seu até o
+    # último nível da Classe em que foi criada (a Criação: livro R44, e de novo no R68 depois da troca AQ01 do R66)
     D.tabela("aquis", ["aquisição", "acompanha o nível"],
-             [[a["nome"], int(a["acompanha"])] for a in LIV["aquisicoes"]])
+             [[a["nome"], 2 if a.get("ate_o_fim_da_classe") else int(a["acompanha"])] for a in LIV["aquisicoes"]])
     AQUIS = D.faixa("aquis")
     D.tabela("familias", ["família"], [[f] for f in R["familias"]])
     D.tabela("atributos", ["atributo"], [[n] for n, _ in ATRS])
@@ -504,10 +505,13 @@ def trocas(layout, cor_da_barra=None):
         nn, cl, tem = P("n"), P("cl"), P("tem")
         o["tem"] = f'=IF({P("nome")}<>"",1,0)'
         o["acomp"] = f'=IFERROR(VLOOKUP({P("aquis")},{AQUIS},2,FALSE),1)'
-        # AQ01/R66: domada e criada conservam o nível registrado, até o seu.
-        # O vazio mantém a prévia histórica no nível do invocador.
+        # A domada conserva o nível registrado, até o seu; o vazio mantém a prévia no nível do invocador.
+        # 28/11/2026 (pente fino final, T45; R68, linhas 14387, 14530 e 15134): a criada acompanha o seu nível até o último
+        # nível da Classe do nível registrado (criada no 6, Classe 2, vai até o 8); com o registro vazio, o seu nível.
+        # Registro inválido (-1, AQ02) fica no cálculo provisório do nível 1, como na domada.
         fixo = f'MAX(1,MIN({NIV},IF({P("nfixo")}=0,{NIV},{P("nfixo")})))'
-        o["n"] = f'=IF({P("acomp")}=1,{NIV},{fixo})'
+        fim_da_classe = "".join(f'IF({fixo}<={p_["ate"]},{p_["ate"]},' for p_ in LIV["progressao"]) + f'{LIV["progressao"][-1]["ate"]}' + ")" * len(LIV["progressao"])
+        o["n"] = f'=IF({P("acomp")}=1,{NIV},IF(AND({P("acomp")}=2,{P("nfixo")}>=0),MIN({NIV},{fim_da_classe}),{fixo}))'
         o["cl"] = f"=VLOOKUP(MAX(1,{nn}),{PROG},2,TRUE)"
         o["db"] = f"=VLOOKUP(MAX(1,{nn}),{PROG},3,TRUE)"
         for k in range(N_ATR):
@@ -568,7 +572,7 @@ def trocas(layout, cor_da_barra=None):
         o["rep"] = "=" + "+".join(f'IF({P(f"f{k}")}="",0,IF(COUNTIF({FF},{P(f"f{k}")})>1,1,0))' for k in range(N_FAM))
         o["maxfam"] = f"={H['famílias da trilha']}"
         # --- o que a aba mostra
-        revisao_nivel = (f'IF(AND({P("acomp")}=0,{P("nfixo")}=-1),'
+        revisao_nivel = (f'IF(AND({P("acomp")}<>1,{P("nfixo")}=-1),'
                          '" · REVISAR: nível obtido inválido; cálculo provisório no nível 1","")')
         # 09/11/2026: "a entidade tem um Teste de Resistência treinado". Vazio, ou texto colado por cima do menu, tirava a
         # maestria de todos os TR em silêncio; o título passa a pedir a escolha, sem reescrever a caixa.
@@ -778,9 +782,14 @@ def trocas(layout, cor_da_barra=None):
         o["mr"] = f'=IF({cx("cert")}=TRUE,1,0)'                 # a caixinha Certeiro
         o["nm"] = f'=COUNTIF({M},"?*")'
         o["nr"] = f'=COUNTIF({RR},"?*")+{P("emb")}'
-        # as peças escritas sem peso viram aviso
-        o["ct"] = "=" + "+".join(f'IF(AND({P(f"m{k}")}<>"",{_A(cel["preco"][k - 1], IV)}=""),1,0)' for k in range(1, N_MEL + 1))
-        o["ptr"] = "=" + "+".join(f'IF(AND({P(f"r{k}")}<>"",{_A(cel["dev"][k - 1], IV)}=""),1,0)' for k in range(1, N_RES + 1))
+        # as peças escritas sem peso viram aviso. 28/11/2026 (bug 6 do pente final): o peso fora da lista também ("Media"
+        # sem acento, "Gigante"): o menu aceita o texto, e a Melhoria saía de graça, sem aviso. Confere o peso contra a
+        # lista, e não o custo 0, porque a básica (Classe 0) custa 0 com o peso certo
+        na_lista = lambda x, pesos: "OR(" + ",".join(f'{x}="{p}"' for p in pesos) + ")"
+        o["ct"] = "=" + "+".join(f'IF(AND({P(f"m{k}")}<>"",NOT({na_lista(_A(cel["preco"][k - 1], IV), fa.PESOS_MELHORIA)})),1,0)'
+                                 for k in range(1, N_MEL + 1))
+        o["ptr"] = "=" + "+".join(f'IF(AND({P(f"r{k}")}<>"",NOT({na_lista(_A(cel["dev"][k - 1], IV), ("Leve", "Média"))})),1,0)'
+                                  for k in range(1, N_RES + 1))
         soma_m = f"SUM({Rg('k1', f'k{N_MEL}')})"
         o["g"] = f"=IF({Cc}=0,0,IF({P('k0')}=0,0,INDEX({PRECOS},MAX(1,{Cc}),{P('k0')}))+{soma_m})"
         # a Restrição embutida da Forma devolve a Classe, como uma Média.
@@ -811,7 +820,7 @@ def trocas(layout, cor_da_barra=None):
             _se(f'AND({Cc}>0,{P("nr")}>{N_RES})', f'{P("nr")}&" Restrições"&IF({P("emb")}=1,", contando a que a Forma "&{forma}&" já traz","")&": o limite é {N_RES}"'),
             _se(f'AND({Cc}=0,COUNTIF({RR},"?*")>1)', '"A básica aceita uma Restrição Leve"'),
             _se(f'AND({Cc}=0,{nao_leve(cel["dev"])}>0)', '"A básica só aceita Restrição Leve"'),
-            _se(f'AND({Cc}>0,{P("s")}<0)', f'"Orçamento estourado: faltam "&(-{P("s")})&IF({P("s")}<-1," pontos"," ponto")'),
+            _se(f'AND({Cc}>0,{P("s")}<0)', f'IF({P("s")}<-1,"Orçamento estourado: faltam "&(-{P("s")})&" pontos","Orçamento estourado: falta 1 ponto")'),
             _se(f'AND({ines}=1,{cert}=1)', '"Inescapável e Certeiro: marque só um"'),
             _se(f'AND({ines}=1,OR({P("nm")}>1,{P("nr")}>0))', '"Inescapável não aceita outra peça"'),
         ]
@@ -885,18 +894,21 @@ NOTAS = {
               "Para usar outro, cadastre um Ofício em CONFIGURAÇÃO e depois escolha no menu. "
               "O reparo, num descanso curto, recupera metade da vida máxima; com o corpo "
               "uma Classe acima de quem repara, um terço (teste Difícil); duas ou mais acima, um quarto.",
+    # 28/11/2026 (pente fino final, T45): a criada volta a acompanhar o seu nível até o último nível da Classe dela (R68)
     "aquis": "Como ela foi obtida. Espaço conhecido e lista de ritual acompanham o seu nível. A domada fica no nível em que foi "
-             "domada. A criada conserva o nível de fabricação; uma versão mais poderosa exige novo projeto. "
+             "domada. A criada acompanha o seu nível até o último nível da Classe dela; passar disso pede reconstruí-la. "
              "Escreva ao lado o nível em que ela foi obtida ou fabricada.",
     "nivel_fixo": "Só para a domada e a criada: registre o nível em que foi obtida ou fabricada, até o seu. "
-                  "Ela conserva esse nível; a criada não melhora quando você sobe de nível ou a repara. "
-                  "Em branco, a ficha mantém a prévia no seu nível; preencha o nível obtido para fixá-lo. "
+                  "A domada conserva esse nível. A criada é da Classe desse nível e sobe com você até o último nível dela "
+                  "(criada no 6, Classe 2, vai até o 8); se ela foi feita numa Classe menor, escreva um nível dessa Classe. "
+                  "Em branco, a ficha usa o seu nível. "
                   "Use um inteiro de 1 a 30. Texto contendo só os dígitos desse nível é interpretado como número. "
                   "Entrada inválida fica preservada, exige revisão e usa cálculo provisório no nível 1.",
     "talisma": "Só o shikigami de criação: a carga deixada no talismã no descanso longo adianta parte da próxima entrada. O "
                "talismã ocupa 0,5 de Volume.",
-    "nivel": "O nível dela. Com espaço conhecido ou lista de ritual é o seu; a domada conserva o nível obtido e a criada "
-             "conserva o de fabricação. Nunca passa do seu. Para domada e criada, preencha o nível obtido ao lado da aquisição. "
+    "nivel": "O nível dela. Com espaço conhecido ou lista de ritual é o seu; a domada conserva o nível obtido, e a criada "
+             "acompanha o seu até o último nível da Classe dela. Nunca passa do seu. Para domada e criada, preencha o nível "
+             "obtido ao lado da aquisição. "
              "Entrada inválida mostra REVISAR no título e na lista; as contas no nível 1 são provisórias, não aprovam a entidade.",
     "classe": "A maior Classe que o nível dela permite: sobe nos níveis 5, 9, 13, 17, 21 e 26.",
     "maestria": "Sempre a sua, mesmo numa domada de nível menor. Vem da FICHA.",

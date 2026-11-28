@@ -178,7 +178,7 @@ def monta(f, c, fam, nivel, lib=False, vaga=1):
     forma, maxc, libs = FORMAS[f["forma"]], maior_classe(nivel), liberacoes(nivel)
     erros, avisos, gasto, precos = [], [], 0, []
     if lib and vaga > libs:
-        erros.append(f"O nível {nivel} dá {libs} Liberação Máxima")
+        erros.append(f"O nível {nivel} dá {libs} " + ("Liberação Máxima" if libs == 1 else "Liberações Máximas"))
     if c > maxc:
         erros.append(f"Classe {c}: o nível {nivel} libera até a {maxc}")
     if forma["custa"]:
@@ -222,7 +222,7 @@ def monta(f, c, fam, nivel, lib=False, vaga=1):
         avisos.append(f"Devolução perdida: {perde} ponto{'s' if perde > 1 else ''} sem Melhoria para pagar")
     s = 3 * c - gasto + usa
     if s < 0:
-        erros.append(f"Orçamento estourado: faltam {-s} ponto{'s' if s < -1 else ''}")
+        erros.append(f"Orçamento estourado: faltam {-s} pontos" if s < -1 else "Orçamento estourado: falta 1 ponto")
     dados = max(0, s) + (c if lib else 0)
     bases = [x["nome"] for x in res]
     if sum(1 for b in bases if b in FREQUENCIA) > 1:
@@ -322,7 +322,7 @@ def avisos_aptidao_do_livro(nome, requisito, anteriores, nivel, refino, atributo
     if refino<(int(minimo_r[1]) if minimo_r else 1):avisos.append('Refino/Lapidação mínimo não atendido')
     grupo=nome.split(' (CE')[0]
     identidades=[a.split(' (CE')[0] for a in anteriores if a]
-    if grupo in identidades:avisos.append('Aptidão/Bênção repetida')
+    if grupo in identidades:avisos.append(f'{grupo}: uma só na ficha' if grupo in ('Aptidão Própria','Bênção Própria') else 'Aptidão/Bênção repetida')
     # Requisitos nominais do livro; a aquisição precisa estar acima na lista.
     predecessoras={'Circulação':'Energia Reversa','Regravação':'Circulação','Cortina':'Barreira Simples'}
     if grupo in predecessoras and predecessoras[grupo] not in identidades:
@@ -955,7 +955,9 @@ for nome in [x for x in ("kaori", "rota-sem", "rota-corpo", "rota-celeste", "rot
         ats = ROT_L["grupos_de_arma"][g]
         usados.append("Destreza" if ats == ["Destreza"] or (len(ats) == 2 and atr["Destreza"] > atr["Força"]) else "Força")
     esp_g = [("" if a is None else f"{a} · d20 + {mae + atr[a]} · CD {8 + mae + atr[a]}") for a in usados]
-    esp_glab = [f"GRUPO {i + 1}" if arma else "—" for i in range(3)]
+    gs = [cel.get(GM[i], "") for i in range(3)]
+    esp_glab = [("—" if not arma else f"{fa.T_ERRO} GRUPO {i + 1} REPETIDO" if gs[i] and gs.count(gs[i]) > 1 else f"GRUPO {i + 1}")
+                for i in range(3)]
     lido_g = [v(c) for c in G["grupos_conta"]]
     lido_glab = [v(f"{c}{t + 2}") for c in ("D", "J", "P")]
     checa(f"{nome}: cada grupo de arma com o atributo, a conjuração e a CD dele", lido_g == esp_g and lido_glab == esp_glab,
