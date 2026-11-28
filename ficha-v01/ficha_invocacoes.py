@@ -782,9 +782,14 @@ def trocas(layout, cor_da_barra=None):
         o["mr"] = f'=IF({cx("cert")}=TRUE,1,0)'                 # a caixinha Certeiro
         o["nm"] = f'=COUNTIF({M},"?*")'
         o["nr"] = f'=COUNTIF({RR},"?*")+{P("emb")}'
-        # as peças escritas sem peso viram aviso
-        o["ct"] = "=" + "+".join(f'IF(AND({P(f"m{k}")}<>"",{_A(cel["preco"][k - 1], IV)}=""),1,0)' for k in range(1, N_MEL + 1))
-        o["ptr"] = "=" + "+".join(f'IF(AND({P(f"r{k}")}<>"",{_A(cel["dev"][k - 1], IV)}=""),1,0)' for k in range(1, N_RES + 1))
+        # as peças escritas sem peso viram aviso. 28/11/2026 (bug 6 do pente final): o peso fora da lista também ("Media"
+        # sem acento, "Gigante"): o menu aceita o texto, e a Melhoria saía de graça, sem aviso. Confere o peso contra a
+        # lista, e não o custo 0, porque a básica (Classe 0) custa 0 com o peso certo
+        na_lista = lambda x, pesos: "OR(" + ",".join(f'{x}="{p}"' for p in pesos) + ")"
+        o["ct"] = "=" + "+".join(f'IF(AND({P(f"m{k}")}<>"",NOT({na_lista(_A(cel["preco"][k - 1], IV), fa.PESOS_MELHORIA)})),1,0)'
+                                 for k in range(1, N_MEL + 1))
+        o["ptr"] = "=" + "+".join(f'IF(AND({P(f"r{k}")}<>"",NOT({na_lista(_A(cel["dev"][k - 1], IV), ("Leve", "Média"))})),1,0)'
+                                  for k in range(1, N_RES + 1))
         soma_m = f"SUM({Rg('k1', f'k{N_MEL}')})"
         o["g"] = f"=IF({Cc}=0,0,IF({P('k0')}=0,0,INDEX({PRECOS},MAX(1,{Cc}),{P('k0')}))+{soma_m})"
         # a Restrição embutida da Forma devolve a Classe, como uma Média.
