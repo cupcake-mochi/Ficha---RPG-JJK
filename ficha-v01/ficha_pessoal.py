@@ -1068,9 +1068,16 @@ def aba(layout, tr):
                    f'=IF(OR({M_}="",{M_}="{criada}"),"",IFERROR(VLOOKUP({M_},{TAB_C},6,FALSE),""))')
         assert tx == G["cap_texto"][k]
         livres.append(tx)
-        assert f.add("peq", c1, L + 36 + CAP_LINHAS, c2, L + 36 + CAP_LINHAS,
-                     f'=IF({M_}="","escolha no menu acima",IFERROR(VLOOKUP({M_},{TAB_C},5,FALSE)&" · do livro",'
-                     f'"criada com o mestre · escreva o texto acima"))') == G["cap_freq"][k]
+        freq_ = (f'IF({M_}="","escolha no menu acima",IFERROR(VLOOKUP({M_},{TAB_C},5,FALSE)&" · do livro",'
+                 f'"criada com o mestre · escreva o texto acima"))')
+        if campo.startswith("menor"):
+            # 28/11/2026 (K.4 do pente final): "As duas menores são diferentes, salvo quando uma entrada permitir
+            # repeti-la" (R68). Nenhuma entrada do livro permite hoje; a criada com o mestre fica de fora (duas criadas
+            # são capacidades diferentes)
+            outra = _A(G["cap_menu"][3 - k])
+            freq_ = (f'IF(AND({M_}<>"",{M_}<>"{criada}",{M_}={outra}),'
+                     f'"⚠ Igual à outra menor: as duas são diferentes, salvo se a entrada permitir repetir",{freq_})')
+        assert f.add("peq", c1, L + 36 + CAP_LINHAS, c2, L + 36 + CAP_LINHAS, "=" + freq_) == G["cap_freq"][k]
         f.menu(mn, tr["faixa_t"]("menu_marcante" if campo == "marcante" else "menu_menor", so=0))
     f.add("rot", "D", L + L_LEG, "AF", L + L_LEG, "LEGADOS DE HISTÓRIA · SEM EFEITO NA FICHA", NOTAS["legados"])
     assert f.add("txt", "D", L + L_LEG + 1, "AF", L + L_LEG + LEG_LINHAS) == G["legados"]
