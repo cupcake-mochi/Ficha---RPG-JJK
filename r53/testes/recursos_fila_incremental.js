@@ -2,7 +2,9 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict'),path=require('path'),zlib=require('zlib');
 const p=require('../diagnostico-android/preparar_recursos_fila');
 const runtime=fs.readFileSync('r53/diagnostico-android/recursos_fila_runtime.gs','utf8');
-const source=fs.readFileSync('apps-script/Codigo.gs','utf8'),engine=fs.readFileSync('r53/recursos_delta.gs','utf8');
+// O remendo guarda o aplicaPasso_ de antes da fração do ± (28/11/2026, preparar_fracao_delta.js).
+const fracao=require('../diagnostico-android/preparar_fracao_delta');
+const source=fracao.reverter(fs.readFileSync('apps-script/Codigo.gs','utf8'),[0]),engine=fs.readFileSync('r53/recursos_delta.gs','utf8');
 const fn=(s,n)=>{const a=s.indexOf('function '+n+'(');assert(a>=0);return s.slice(a,s.indexOf('\n}\n',a)+2);};
 const changes=JSON.parse(runtime.match(/var mudancas = (.*);/)[1]);
 const gancho=JSON.parse(runtime.match(/var ganchoTemp = (.*);/)[1]);
@@ -21,7 +23,7 @@ if(process.argv[2]){
  const original=read('qa-era-Codigo.gs'),novo=p.preparar(original);eq(original,read('qa-ciclo-Codigo.gs'));throws(()=>p.preparar(novo));
  // Reversão dos dois trechos deixa absolutamente todos os outros bytes iguais.
  const inicio=original.indexOf('// GERADO por r53/atalho_livre.js;'),fim=original.indexOf('\n}',original.indexOf('function r53LivreConferido_(',inicio))+3;
- let revertido=p.trocar(novo,fs.readFileSync('r53/atalho_livre.gs','utf8'),original.slice(inicio,fim));
+ let revertido=p.trocar(novo,fracao.reverter(fs.readFileSync('r53/atalho_livre.gs','utf8'),[1]),original.slice(inicio,fim));
  revertido=p.trocar(revertido,runtime+'\n','');eq(revertido,original);
  new vm.Script(novo);checks++;
  const chunks=[];for(const f of ['Ficha','Invocacoes','Analise','Configuracao','Origens']){const m=read('qa-era-'+f+'.gs').match(/var R53_CODIGO_(\d+)_ = ("[^\n]*");/);assert(m);chunks[+m[1]]=JSON.parse(m[2]);}

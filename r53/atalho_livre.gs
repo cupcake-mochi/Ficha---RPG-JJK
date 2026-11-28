@@ -40,6 +40,8 @@ function r53LivrePasso_(atual, max, temp, passo) {
   max = Number(max) || 0;
   temp = Math.max(0, Number(temp) || 0);
   passo = Number(passo) || 0;
+  // Fração (R68, Arredondamento): o ganho arredonda para baixo e a perda para cima; o ganho abaixo de 1 vale 1.
+  if (passo !== Math.floor(passo)) passo = passo > 0 && passo < 1 ? 1 : Math.floor(passo);
 
   var novo = atual;
   if (passo < 0) {

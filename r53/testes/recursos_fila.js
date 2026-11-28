@@ -36,9 +36,9 @@ for(const x of casos){
  eq(s.getRange(a).getValue(),5);eq(s.getRange(d).getValue(),'');
  reset(0,10);s.getRange(d).setValue(50);run(evento('50'));eq(s.getRange(a).getValue(),20);
  reset(3,10);s.getRange(d).setValue(-50);run(evento('-50'));eq(s.getRange(a).getValue(),0);eq(s.getRange(t).getValue(),0);
- reset(0,10);s.getRange(d).setValue(-0.5);run(evento('-0.5'));eq(s.getRange(a).getValue(),9.5);
+ reset(0,10);s.getRange(d).setValue(-0.5);run(evento('-0.5'));eq(s.getRange(a).getValue(),9);
  reset(0,10);s.getRange(d).setValue(-1.5);run(evento('-1,5'));
- eq(s.getRange(a).getValue(),8.5);eq(s.getRange(d).getValue(),'');
+ eq(s.getRange(a).getValue(),8);eq(s.getRange(d).getValue(),''); // a fração arredonda: a perda para cima
  if(s===inv){
   reset(0,'');s.getRange(d).setValue(-5);run(evento('-5'));eq(s.getRange(a).getValue(),15);
   const neighbor=(d.startsWith('X')?'Y':'AR')+d.match(/\d+/)[0];
