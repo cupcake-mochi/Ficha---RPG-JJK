@@ -39,7 +39,7 @@ var ABAS_DAS_ENTIDADES = [
     "paleta_fixa":true,
     "caixas":[],
     "depois":"GLOSSÁRIO",
-    "geracao":"9e5ebb7698b069aa",
+    "geracao":"0374dbdb274c1459",
     "arquivo":"Entidades.gs"
   }
 ];
