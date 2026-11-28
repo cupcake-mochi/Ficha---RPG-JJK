@@ -36,6 +36,11 @@ ABA, DAM = fa.NOME, fa.DADOS_AM
 FALHAS = []
 
 
+def d20(x):
+    """a rolagem como a ficha escreve: "d20 + 3", e com o total negativo "d20 − 1\""""
+    return f"d20 − {-x}" if x < 0 else f"d20 + {x}"
+
+
 def checa(desc, cond, det=""):
     print(f"  [{'OK' if cond else 'FALHA'}] {desc}" + ("" if cond else f"  <- {det}"))
     if not cond:
@@ -954,7 +959,7 @@ for nome in [x for x in ("kaori", "rota-sem", "rota-corpo", "rota-celeste", "rot
             continue
         ats = ROT_L["grupos_de_arma"][g]
         usados.append("Destreza" if ats == ["Destreza"] or (len(ats) == 2 and atr["Destreza"] > atr["Força"]) else "Força")
-    esp_g = [("" if a is None else f"{a} · d20 + {mae + atr[a]} · CD {8 + mae + atr[a]}") for a in usados]
+    esp_g = [("" if a is None else f"{a} · {d20(mae + atr[a])} · CD {8 + mae + atr[a]}") for a in usados]
     esp_glab = [f"GRUPO {i + 1}" if arma else "—" for i in range(3)]
     lido_g = [v(c) for c in G["grupos_conta"]]
     lido_glab = [v(f"{c}{t + 2}") for c in ("D", "J", "P")]
@@ -963,7 +968,7 @@ for nome in [x for x in ("kaori", "rota-sem", "rota-corpo", "rota-celeste", "rot
     distintos = [a for i, a in enumerate(usados) if a and a not in usados[:i]]
     if arma:
         esp_top = (("Escolha os grupos", "—", "—") if not distintos else
-                   (f"{distintos[0]}, das armas", f"d20 + {mae + atr[distintos[0]]}", str(8 + mae + atr[distintos[0]])) if len(distintos) == 1 else
+                   (f"{distintos[0]}, das armas", d20(mae + atr[distintos[0]]), str(8 + mae + atr[distintos[0]])) if len(distintos) == 1 else
                    ("Por grupo", "Por grupo", "Por grupo"))
     else:
         esp_top = tuple(txt(f[IDX[k]].value) if k != "atributo" else txt(f[ATRIBUTO_DE_CONJURACAO].value) for k in ("atributo", "conjuração", "cd de feitiço"))
