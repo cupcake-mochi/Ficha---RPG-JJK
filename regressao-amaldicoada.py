@@ -322,7 +322,7 @@ def avisos_aptidao_do_livro(nome, requisito, anteriores, nivel, refino, atributo
     if refino<(int(minimo_r[1]) if minimo_r else 1):avisos.append('Refino/Lapidação mínimo não atendido')
     grupo=nome.split(' (CE')[0]
     identidades=[a.split(' (CE')[0] for a in anteriores if a]
-    if grupo in identidades:avisos.append('Aptidão/Bênção repetida')
+    if grupo in identidades:avisos.append(f'{grupo}: uma só na ficha' if grupo in ('Aptidão Própria','Bênção Própria') else 'Aptidão/Bênção repetida')
     # Requisitos nominais do livro; a aquisição precisa estar acima na lista.
     predecessoras={'Circulação':'Energia Reversa','Regravação':'Circulação','Cortina':'Barreira Simples'}
     if grupo in predecessoras and predecessoras[grupo] not in identidades:
