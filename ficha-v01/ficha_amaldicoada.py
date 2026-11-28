@@ -1464,8 +1464,7 @@ def aba(layout, tr):
     vg = [H[f"valor do grupo {i + 1}"] for i in range(N_GRUPOS)]
     primeiro = lambda xs: f'IF({at[0]}<>"",{xs[0]},IF({at[1]}<>"",{xs[1]},{xs[2]}))'
     buff_conj, buff_cd = leitura_buff(FF("buff de conjuração")), leitura_buff(FF("buff de cd de feitiço"))
-    # 28/11/2026 (item 8 do pente final): com o total negativo, "d20 − 1", e não "d20 + -1"
-    conj_de = lambda v: f'SUBSTITUTE("d20 + "&({MAE}+{v}+{buff_conj}),"+ -","− ")'
+    conj_de = lambda v: f'"d20 + "&({MAE}+{v}+{buff_conj})'
     cd_de = lambda v: f'(8+{MAE}+{v}+{buff_cd})'
     pela_arma = lambda um, nenhum: f'IF({NAT}=0,"{nenhum}",IF({NAT}=1,{um},"Por grupo"))'
     f.caixa("L", "N", t, "ATRIBUTO DA TÉCNICA", f'=IF({ARMA}=1,{pela_arma(primeiro(at) + "&\", das armas\"", "Escolha os grupos")},FICHA!{_A(atributo)})',
