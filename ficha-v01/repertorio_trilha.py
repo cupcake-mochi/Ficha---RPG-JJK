@@ -15,8 +15,9 @@ NOTA = ('Uma escolha é uma básica de Classe 0, uma especial normal OU um talen
         'invocação ativa na Principal continuam exigindo conferência da mesa.')
 NOTA_SELETOR = ('Escolha Essência ou Inteligência ao receber Repertório do Conjunto. '
                 'Vale para todas as invocações; é independente da escolha da Defesa. '
-                'Usa o valor permanente da FICHA, sem Buff/Debuff. '
-                'A troca deste campo não apaga as montagens já registradas.')
+                'Usa o valor permanente da FICHA, sem Buff/Debuff.')
+# 28/11/2026 (pente final): saiu "A troca deste campo não apaga as montagens já registradas"; as montagens registradas
+# saíram na etapa 4
 
 
 def formulas(row, nomes=None):
