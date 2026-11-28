@@ -898,8 +898,11 @@ def trocas(layout, CAT=None, TEC=None):
         o["q1"] = f'=IF({lf}=0,"",INDEX({ALC1},{na_tabela},1)&INDEX({ALC2},{na_tabela},1))'
         alc = f'{_A(cel["alcance"], AM)}&""'
         o["alcance"] = f'=IF({P("tem")}=0,"",IF({alc}="",{P("q1")},{alc}))'
+        # 28/11/2026 (D1 do pente final): a conta mostra o resultado das parcelas, com o negativo ("3 − 4 = −1 ponto"), e
+        # não o 0 em que o orçamento estourado corta; o aviso diz quanto falta
+        tot = f'({P("s")}+{P("liberação")}*{Cc})'
         o["conta"] = (f'=IF({P("tem")}=0,"",3*{Cc}&" − "&{P("g")}&IF({P("usa")}>0," + "&{P("usa")},"")&IF({P("liberação")}=1," + "&{Cc},"")'
-                      f'&" = "&{P("d")}&IF({P("d")}=1," ponto"," pontos")&" · teto "&4*{Cc}&" dados"'
+                      f'&" = "&IF({tot}<0,"−"&(-{tot}),{tot})&IF(ABS({tot})=1," ponto"," pontos")&" · teto "&4*{Cc}&" dados"'
                       f'&IF({P("q1")}<>""," · alcance base "&{P("q1")},""))')
         o["ampliar"] = (f'=IF({P("tem")}=0,"","Melhorias: "&{P("nm")}&" de "&{lim}&" · Restrições: "&{P("nr")}&" de {N_RES}"'
                         f'&IF({P("emb")}=1," (a Forma já traz uma)",""))')
