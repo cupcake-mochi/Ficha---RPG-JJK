@@ -544,7 +544,7 @@ function salarioPrepararCarteira_(ss) {
   pp.getRange('O85').setValue('± GASTO / GANHO');
   c.clearContent().setNumberFormat('"¥ "#,##0;"−¥ "#,##0')
     .setDataValidation(SpreadsheetApp.newDataValidation().requireNumberBetween(-1e12,1e12).setAllowInvalid(false).setHelpText('Digite só o número: −500 para gasto, 2000 para ganho.').build())
-    .setNote('Digite o gasto (−500) ou o ganho (2000). O valor entra no saldo, a caixa limpa e o lançamento fica na aba oculta EXTRATO.');
+    .setNote('Digite o gasto (−500) ou o ganho (2000). O valor entra no saldo, a caixa limpa e o lançamento fica na aba oculta EXTRATO. Se um número ficar na caixa, o Google não entregou essa edição: apague e digite de novo.');
   pp.getRange('W86').setFormula(SALARIO_.f.total).setNote('Saldo do extrato + salários fechados + salário pendente. Valores e prazos em CONFIGURAÇÃO → Emissão e salários; lançamentos na aba oculta EXTRATO.');
   ss.getSheetByName(SALARIO_.config).getRange('K93').setValue('Os créditos somam no TOTAL DISPONÍVEL em FICHA PESSOAL. Gastos e ganhos vão na caixa ± GASTO / GANHO ao lado; cada lançamento fica na aba oculta EXTRATO.');
   PropertiesService.getDocumentProperties().setProperty('salario_extrato',String(linhas.length));
@@ -561,14 +561,20 @@ function salarioGasto_(ss,r,e) {
   var caixa=ss.getSheetByName('FICHA PESSOAL').getRange('O86');
   salarioBloqueado_(ss,function(){
     try {
+      // 28/11/2026 (pente fino final, bug 2): com valores digitados em sequência rápida, o Google às vezes não entrega
+      // uma das edições, e esta execução chega com a caixa já tendo o valor seguinte. Apagar sem olhar perdia esse
+      // valor (um 400 sumiu sem ir para o extrato). Como na caixa ± da vida (r53LivreDeltaExecutar_), a caixa só se
+      // apaga se ainda tiver o valor deste evento; outro número fica nela para o jogador ver. Lida sob a trava, antes
+      // de escrever: reler depois das escritas forçaria um envio a mais.
+      var naCaixa=salarioNumero_(caixa.getValue()),apagar=!isFinite(naCaixa)||naCaixa===v;
       if(v!==0){
         // Contagem nas propriedades, como nas trocas; numa cópia ela não vem junto e lê a última linha uma vez.
         var props=PropertiesService.getDocumentProperties(),guardado=props.getProperty('salario_extrato');
         var n=guardado!==null&&guardado!==''?Number(guardado):ex.getLastRow()-1;
         ex.getRange(n+2,1,1,3).setValues([[new Date(),v,'Ficha · '+(v<0?'gasto':'ganho')]]);
-        caixa.clearContent();SpreadsheetApp.flush();
+        if(apagar)caixa.clearContent();SpreadsheetApp.flush();
         props.setProperty('salario_extrato',String(n+1));
-      } else caixa.clearContent();
+      } else if(apagar)caixa.clearContent();
     }catch(err){salarioStatus_(ss,'⚠ '+err.message);console.log('Ienes: '+err.message);}
   },10000);
   return true;
