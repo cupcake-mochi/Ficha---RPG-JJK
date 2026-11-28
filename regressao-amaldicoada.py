@@ -960,7 +960,9 @@ for nome in [x for x in ("kaori", "rota-sem", "rota-corpo", "rota-celeste", "rot
         ats = ROT_L["grupos_de_arma"][g]
         usados.append("Destreza" if ats == ["Destreza"] or (len(ats) == 2 and atr["Destreza"] > atr["Força"]) else "Força")
     esp_g = [("" if a is None else f"{a} · {d20(mae + atr[a])} · CD {8 + mae + atr[a]}") for a in usados]
-    esp_glab = [f"GRUPO {i + 1}" if arma else "—" for i in range(3)]
+    gs = [cel.get(GM[i], "") for i in range(3)]
+    esp_glab = [("—" if not arma else f"{fa.T_ERRO} GRUPO {i + 1} REPETIDO" if gs[i] and gs.count(gs[i]) > 1 else f"GRUPO {i + 1}")
+                for i in range(3)]
     lido_g = [v(c) for c in G["grupos_conta"]]
     lido_glab = [v(f"{c}{t + 2}") for c in ("D", "J", "P")]
     checa(f"{nome}: cada grupo de arma com o atributo, a conjuração e a CD dele", lido_g == esp_g and lido_glab == esp_glab,

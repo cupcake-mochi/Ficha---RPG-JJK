@@ -1486,7 +1486,10 @@ def aba(layout, tr):
           f'IF({ROTA}=3,"Fere maldição: o Corpo Amaldiçoado tem Canalizar Energia",IF({ROTA}=4,IF({menu_rota}="","",'
           f'IF({menu_rota}="{EQUIPAMENTO[2]}","Não fere maldição: só as Katas ferem","Fere maldição")),"—")))')
     for i, (c1, c2) in enumerate((("D", "H"), ("J", "N"), ("P", "T"))):
-        f.add("rot", c1, t + 2, c2, t + 2, f'=IF({ARMA}=1,"GRUPO {i + 1}","—")', NOTAS["grupos"] if i == 0 else None)
+        # 28/11/2026 (D4 do pente final): o R68 pede três categorias diferentes; o grupo repetido acende o rótulo
+        g_ = f"{c1}{t + 3}"
+        f.add("rot", c1, t + 2, c2, t + 2, f'=IF({ARMA}=1,IF(AND({g_}<>"",COUNTIF(D{t + 3}:T{t + 3},{g_})>1),"{T_ERRO} GRUPO {i + 1} REPETIDO","GRUPO {i + 1}"),"—")',
+              NOTAS["grupos"] if i == 0 else None)
         assert f.add("cel", c1, t + 3, c2, t + 3) == G["grupos_menu"][i]
         f.menu(G["grupos_menu"][i], D.faixa("grupos", so=3, aba=DA))
         assert f.add("cel", c1, t + 4, c2, t + 4,
