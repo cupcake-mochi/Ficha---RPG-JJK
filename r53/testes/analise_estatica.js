@@ -13,13 +13,20 @@ const selecao = require(path.join(RAIZ, 'r53/diagnostico-android/preparar_analis
 // Fórmula "=D(k)" vale dados[k] na hora da leitura; copyTo com contentsOnly troca pela leitura (como o Sheets).
 function letras(c) { let s = ''; while (c) { const r = (c - 1) % 26; s = String.fromCharCode(65 + r) + s; c = (c - 1 - r) / 26; } return s; }
 function pos(a1) { const m = /^([A-Z]+)(\d+)$/.exec(a1); let c = 0; for (const ch of m[1]) c = c * 26 + ch.charCodeAt(0) - 64; return [+m[2], c]; }
+// 28/11/2026 (bug 1 do pente fino final): o Sheets lê o separador pelo idioma da planilha. Em pt_BR a vírgula fora das
+// aspas é recusada, e em en_US o ponto e vírgula; a célula fica #ERROR!.
+function separadorErrado(f, idioma) {
+  const errado = /^pt/.test(idioma) ? ',' : ';'; let aspas = false;
+  for (const c of f) { if (c === '"') aspas = !aspas; else if (!aspas && c === errado) return true; }
+  return false;
+}
 function novaPlanilha(clock) {
-  const dados = {}, abas = [], log = { escritas: [], flush: 0, leituras: 0, seq: [], linhasLidas: {} };
+  const dados = {}, abas = [], log = { escritas: [], flush: 0, leituras: 0, seq: [], linhasLidas: {} }, idioma = { v: 'pt_BR', lidas: 0 };
   function aba(nome, linhas, colunas) {
     const celulas = new Map(), dv = new Map();
     let maxR = linhas, maxC = colunas, oculta = false;
     const k = (r, c) => r + ',' + c;
-    const valor = (r, c) => { const x = celulas.get(k(r, c)); if (!x) return ''; return x.f ? (dados[x.f.slice(3, -1)] ?? '#REF') : x.v; };
+    const valor = (r, c) => { const x = celulas.get(k(r, c)); if (!x) return ''; return x.erro ? '#ERROR!' : x.f ? (dados[x.f.slice(3, -1).split(/[,;]/)[0]] ?? '#REF') : x.v; };
     const sh = {
       getName: () => nome, getMaxRows: () => maxR, getMaxColumns: () => maxC,
       insertRowsAfter: (_, n) => { maxR += n; }, deleteColumns: (_, n) => { maxC -= n; },
@@ -41,7 +48,8 @@ function novaPlanilha(clock) {
           getValues: () => (log.leituras++, log.linhasLidas[nome] = Math.max(log.linhasLidas[nome] || 0, r1 - r0 + 1), grade(valor)), getValue: () => (log.leituras++, valor(r0, c0)),
           getFormulas: () => (log.leituras++, grade((r, c) => (celulas.get(k(r, c)) || {}).f || '')),
           setValues: m => { escrever(m, false); return rg; }, setValue: v => { escrever([[v]], false); return rg; },
-          setFormulas: m => { m.forEach(l => l.forEach(f => assert.ok(f.charAt(0) === '=', 'setFormulas sem =: ' + f))); escrever(m, true); return rg; },
+          setFormulas: m => { m.forEach(l => l.forEach(f => assert.ok(f.charAt(0) === '=', 'setFormulas sem =: ' + f))); escrever(m, true);
+            m.forEach((l, i) => l.forEach((f, j) => { if (separadorErrado(f, idioma.v)) celulas.get(k(r0 + i, c0 + j)).erro = true; })); return rg; },
           clearContent: () => { grade((r, c) => celulas.delete(k(r, c))); log.escritas.push(nome + '!limpa'); return rg; },
           copyTo: (dest, op) => {
             if (op && op.contentsOnly) { const vs = grade(valor); vs.forEach((l, i) => l.forEach((v, j) => celulas.set(k(r0 + i, c0 + j), { v }))); log.escritas.push(nome + '!congela'); }
@@ -59,23 +67,26 @@ function novaPlanilha(clock) {
   }
   const ss = {
     getSheetByName: n => abas.find(a => a.getName() === n) || null, getSheets: () => abas,
-    insertSheet: (n) => aba(n, 1000, 26), toast: () => {}, getSpreadsheetTimeZone: () => 'America/Sao_Paulo'
+    insertSheet: (n) => aba(n, 1000, 26), toast: () => {}, getSpreadsheetTimeZone: () => 'America/Sao_Paulo',
+    getSpreadsheetLocale: () => (idioma.lidas++, idioma.v), setSpreadsheetLocale: v => { idioma.v = v; }
   };
-  return { ss, aba, dados, log };
+  return { ss, aba, dados, log, idioma };
 }
 
 // ANALISE pequena: cabeçalho, formato.versao '12 (texto), N chaves com fórmula, uma constante no meio.
-function montarFicha(n, clock) {
+function montarFicha(n, clock, virgula) {
   const p = novaPlanilha(clock);
+  if (virgula) p.ss.setSpreadsheetLocale('en_US');
   const an = p.aba('ANALISE', n + 2, 12);
   an.getRange(1, 1, 1, 2).setValues([['chave', 'valor']]);
   an.getRange(2, 1, 1, 2).setValues([['formato.versao', "'12"]]);
   const linhas = [];
   for (let i = 0; i < n; i++) {
     p.dados['k' + i] = 'v' + i;
-    linhas.push(['chave.' + i, i === 5 ? 'Ciclo Maldito R53' : '=D(k' + i + ')']);
+    linhas.push(['chave.' + i, i === 5 ? 'Ciclo Maldito R53' : virgula ? '=D(k' + i + ',"a,b;c")' : '=D(k' + i + ')']);
   }
   an.getRange(3, 1, n, 2).setValues(linhas);
+  if (virgula) p.ss.setSpreadsheetLocale('pt_BR');
   const cart = p.aba('CARTEIRA', 52, 47);
   cart.getRange('AH3').setValue('Não emitida · marque ao lado');
   cart.getRange('AT3').insertCheckboxes().setValue(false);
@@ -98,9 +109,9 @@ function contexto(p, clock, props) {
   return c;
 }
 
-function cenario(fonte, n) {
+function cenario(fonte, n, virgula) {
   const clock = { t: 0, passo: 1000 }, props = { m: new Map(), leituras: 0 };
-  const p = montarFicha(n || 7000, clock), c = contexto(p, clock, props);
+  const p = montarFicha(n || 7000, clock, virgula), c = contexto(p, clock, props);
   vm.runInContext(fonte, c);
   return { p, c, clock, props, an: p.ss.getSheetByName('ANALISE'), cart: p.ss.getSheetByName('CARTEIRA'), mod: () => p.ss.getSheetByName('ANALISE_MODELOS') };
 }
@@ -374,6 +385,36 @@ function suite(fonte) {
   t('bloco lento: um por marcação', () => assert.equal(s.props.m.get('analise_exportar_prox'), '4002'));
   s.clock.t = 11000; s.c.analiseNaEdicao_(ev(s, 'CARTEIRA', 'AT4', 'TRUE', { r53Inicio_: 0 }));
   t('bloco lento: passou da metade, não força', () => assert.equal(s.props.m.get('analise_exportar_prox'), '4002'));
+
+  // 16. 28/11/2026 (pente fino final, bug 1): modelos com vírgula (lidos na montagem, em inglês) numa ficha em pt_BR.
+  // Antes, a caixa AT4 gravava a vírgula e 6.611 dos 7.299 valores viravam #ERROR!.
+  const semErro = s => s.an.getRange(3, 2, s.an.getLastRow() - 2, 1).getValues().filter(x => x[0] === '#ERROR!').length;
+  s = cenario(fonte, 60, true);
+  s.p.ss.setSpreadsheetLocale('en_US'); s.c.analiseExportarNaMontagem_ = null;
+  r = s.c.exportarParaOBot();
+  t('vírgula: a montagem exporta em inglês', () => { assert.equal(r.estado, 'em_dia'); assert.equal(semErro(s), 0); assert.equal(chave(s, 'chave.0'), 'v0'); });
+  t('vírgula: os modelos guardam a vírgula', () => assert.equal(s.mod().getRange(3, 1).getValue(), '=D(k0,"a,b;c")'));
+  s.p.ss.setSpreadsheetLocale('pt_BR');
+  s.p.dados.k0 = 'DEPOIS';
+  s.c.analiseNaEdicao_(ev(s, 'FICHA', 'B5', '1'));
+  s.clock.t = 0; s.c.analiseNaEdicao_(ev(s, 'CARTEIRA', 'AT4', 'TRUE', { r53Inicio_: 0 }));
+  t('vírgula: a caixa em pt_BR não quebra', () => { assert.equal(chave(s, 'analise.estado'), 'em_dia'); assert.equal(semErro(s), 0); assert.equal(chave(s, 'chave.0'), 'DEPOIS'); });
+  t('vírgula: o idioma é lido uma vez por execução', () => { const antes = s.p.idioma.lidas; s.c.analiseNaEdicao_(ev(s, 'FICHA', 'B5', '2')); s.clock.t = 0; s.c.analiseNaEdicao_(ev(s, 'CARTEIRA', 'AT4', 'TRUE', { r53Inicio_: 0 })); assert.equal(s.p.idioma.lidas - antes, 1); });
+  // O menu em pt_BR junta as fórmulas vivas; a volta para a vírgula vale na montagem seguinte (o acabar()).
+  s = cenario(fonte, 7000, true);
+  let lidasAntes = s.p.idioma.lidas;
+  r = s.c.exportarParaOBot();
+  t('vírgula: o menu em pt_BR não quebra', () => { assert.equal(r.estado, 'em_dia'); assert.equal(semErro(s), 0); });
+  t('vírgula: dois blocos, uma leitura do idioma', () => assert.equal(s.p.idioma.lidas - lidasAntes, 1));
+  t('vírgula: as aspas ficam como estão', () => {
+    assert.equal(s.c.analiseNoIdioma_('=D(k0,"a,b;c")&"x"",y"', ';'), '=D(k0;"a,b;c")&"x"",y"');
+    assert.equal(s.c.analiseNoIdioma_('=D(k0;"a,b;c")', ','), '=D(k0,"a,b;c")');
+  });
+  s.p.ss.getSheetByName('ANALISE_MODELOS').getRange(3, 1).setValue("'=D(k0;\"a,b;c\")");
+  s.c.analiseNaEdicao_(ev(s, 'FICHA', 'B5', '1'));
+  s.p.ss.setSpreadsheetLocale('en_US');
+  r = s.c.exportarParaOBot();
+  t('ponto e vírgula: a montagem em inglês não quebra', () => { assert.equal(semErro(s), 0); assert.equal(chave(s, 'chave.0'), 'v0'); });
   return n;
 }
 
@@ -574,8 +615,12 @@ for (const [nome, o, esperado] of [['nada pendente', {}, ['clique']], ['paleta p
     ['sem a duração medida', 'est = Date.now() - tb;', ''],
     ['força bloco depois da metade', ' && Date.now() - t0 < limite / 2)', ')'],
     ['linhas sem flush', 'tempo acaba.\n    SpreadsheetApp.flush();', 'tempo acaba.'],
-    ['caixa com o bloco do menu', 'var tam = juntar ? C.bloco : C.blocoCaixa;', 'var tam = C.bloco;'],
-    ['caixa sem flush', 'insertCheckboxes().setValue(false);\n  SpreadsheetApp.flush();', 'insertCheckboxes().setValue(false);']
+    ['caixa com o bloco do menu', 'var tam = juntar ? C.bloco : C.blocoCaixa,', 'var tam = C.bloco,'],
+    ['caixa sem flush', 'insertCheckboxes().setValue(false);\n  SpreadsheetApp.flush();', 'insertCheckboxes().setValue(false);'],
+    ['grava sem o separador do idioma', 'trecho.push([analiseNoIdioma_(modelos[l - 2], sep)]);', 'trecho.push([modelos[l - 2]]);'],
+    ['separador só de pt_BR', "return /^(pt|fr|de|es|it|ru|nl|pl)/.test(String(ss.getSpreadsheetLocale() || '')) ? ';' : ',';", "return ';';"],
+    ['troca dentro das aspas', 'out += !aspas && c === outro ? sep : c;', 'out += c === outro ? sep : c;'],
+    ['idioma a cada bloco', '      if (sep === null) sep = analiseSeparador_(ss);', '      sep = analiseSeparador_(ss);']
   ];
   for (const [nome, velho, novo] of DEFEITOS) {
     assert.equal(FONTE.split(velho).length - 1, 1, 'defeito ' + nome + ': trecho não encontrado');

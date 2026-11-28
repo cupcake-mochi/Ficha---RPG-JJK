@@ -220,13 +220,14 @@ function analiseExportar_(t0, limite, juntar) {
     // A caixa só escreve o estado se ele mudar (cada escrita pesa no fim da execução); menu e montagem marcam já.
     if (juntar || props.getProperty(C.prop) !== 'exportando') analiseMarcar_(ss, an, props, 'exportando', linhas, feitas + '/' + total);
     var est = Number(props.getProperty(C.propBlocoMs)) || C.blocoMsPadrao, blocos = 0;
-    var tam = juntar ? C.bloco : C.blocoCaixa;
+    var tam = juntar ? C.bloco : C.blocoCaixa, sep = null;
     // Um bloco por execução fica garantido se a execução não criou os modelos e ainda não gastou metade do limite: sem
     // isso, um bloco medido acima do limite travaria a caixa para sempre.
     while (prox <= ultima && (Date.now() - t0 + est < limite || (!blocos && !lidos.novos && Date.now() - t0 < limite / 2))) {
       var tb = Date.now(), fim = Math.min(prox + tam - 1, ultima);
       if (!lidos.lista) analiseLerBloco_(lidos.m, modelos, prox, fim);
-      analiseEscreverBloco_(an, modelos, prox, fim);
+      if (sep === null) sep = analiseSeparador_(ss);
+      analiseEscreverBloco_(an, modelos, prox, fim, sep);
       SpreadsheetApp.flush();
       var faixa = an.getRange(prox, 2, fim - prox + 1, 1);
       faixa.copyTo(faixa, {contentsOnly: true});
@@ -267,15 +268,44 @@ function analiseLerBloco_(m, modelos, ini, fim) {
   m.getRange(ini, 1, fim - ini + 1, 1).getValues().forEach(function (r, k) { modelos[ini - 2 + k] = String(r[0] || ''); });
 }
 
-/** Escreve os modelos das linhas ini..fim em trechos contínuos (uma chamada por trecho). */
-function analiseEscreverBloco_(an, modelos, ini, fim) {
+/**
+ * Escreve os modelos das linhas ini..fim em trechos contínuos (uma chamada por trecho), com o separador do idioma de
+ * agora (sep, de analiseSeparador_).
+ */
+function analiseEscreverBloco_(an, modelos, ini, fim, sep) {
   var l = ini;
   while (l <= fim) {
     if (!modelos[l - 2]) { l++; continue; }
     var trecho = [], de = l;
-    while (l <= fim && modelos[l - 2]) { trecho.push([modelos[l - 2]]); l++; }
+    while (l <= fim && modelos[l - 2]) { trecho.push([analiseNoIdioma_(modelos[l - 2], sep)]); l++; }
     an.getRange(de, 2, trecho.length, 1).setFormulas(trecho);
   }
+}
+
+/**
+ * 28/11/2026 (pente fino final, bug 1): o setFormulas lê o separador pelo idioma da planilha. Os modelos saem da
+ * montagem, que roda em inglês (vírgula); a caixa AT4 e o menu Bot rodam com a ficha em pt_BR, e o Google recusava a
+ * vírgula ("Formula parse error"): numa cópia, 6.611 dos 7.299 valores da ANALISE viraram #ERROR!. O idioma é lido aqui
+ * a cada execução, e não do R53_REF_CACHE_ do r53Formula_, que pode ter guardado o idioma de antes da montagem trocar.
+ * A lista de idiomas com ponto e vírgula é a do r53Formula_ (EditorR53.gs).
+ */
+function analiseSeparador_(ss) {
+  return /^(pt|fr|de|es|it|ru|nl|pl)/.test(String(ss.getSpreadsheetLocale() || '')) ? ';' : ',';
+}
+
+/**
+ * A fórmula com o separador sep, trocando só o outro separador fora das aspas. Vale nos dois sentidos: um modelo
+ * juntado pelo menu numa ficha em pt_BR também volta a ter vírgula na montagem. As fórmulas da ANALISE não têm número
+ * decimal nem matriz entre chaves (conferido nas 7.278 do gerador em 28/11), então o separador é a única troca.
+ */
+function analiseNoIdioma_(f, sep) {
+  var outro = sep === ';' ? ',' : ';', aspas = false, out = '';
+  for (var i = 0; i < f.length; i++) {
+    var c = f.charAt(i);
+    if (c === '"') aspas = !aspas;
+    out += !aspas && c === outro ? sep : c;
+  }
+  return out;
 }
 
 /**
