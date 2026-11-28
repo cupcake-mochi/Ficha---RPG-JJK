@@ -25,7 +25,9 @@ const comLinha = require('../diagnostico-android/preparar_xp_linha_congelada').p
 // E as datas do salário sem hora (16/11/2026, preparar_salario_datas.js), com o próprio teste.
 const comDatas = require('../diagnostico-android/preparar_salario_datas').preparar;
 const comPortador = require('../diagnostico-android/preparar_portador_sem_trava').preparar;
-eq(comPortador(comDatas(comLinha(comNome(comCorte(comTrava(comXp(preparar(antes)))))))), agora, 'o preparador reproduz o Salarios.gs');
+// E a caixa de dinheiro que não engole valor (28/11/2026, preparar_caixa_dinheiro.js), com o teste no salario_lote.js.
+const comCaixa = require('../diagnostico-android/preparar_caixa_dinheiro').preparar;
+eq(comCaixa(comPortador(comDatas(comLinha(comNome(comCorte(comTrava(comXp(preparar(antes))))))))), agora, 'o preparador reproduz o Salarios.gs');
 assert.throws(() => preparar(preparar(antes)), /já presentes/); checks++;
 assert.throws(() => preparar(antes.replace("getRange('A2:G')", "getRange('A2:H')")), /divergente/); checks++;
 

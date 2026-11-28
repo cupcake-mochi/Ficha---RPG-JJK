@@ -169,7 +169,8 @@ let casos = 0;
   casos++;
 }
 {
-  // ± GASTO / GANHO: vira linha do extrato e a caixa limpa, sem ler a ficha e sem passar pelo resto da edição.
+  // ± GASTO / GANHO: vira linha do extrato e a caixa limpa, sem passar pelo resto da edição. Desde 28/11 lê só a
+  // própria caixa (uma leitura), para não apagar um valor digitado depois.
   const a = ambiente();
   a.props.salario_extrato = '1'; a.props.salario_proximo = String(a.hoje + 30);
   assert.strictEqual(a.ctx.onEdit(a.evento('FICHA PESSOAL', 'O86', 86, 15, undefined, '-500')), 'salario');
@@ -177,9 +178,45 @@ let casos = 0;
   const ex = a.escritas.filter(e => e[0] === 'EXTRATO');
   assert.deepStrictEqual(JSON.parse(JSON.stringify(ex.map(e => [e[1], e[2][0][1], e[2][0][2]]))), [['3,1', -500, 'Ficha · gasto'], ['4,1', 2000, 'Ficha · ganho']]);
   assert.strictEqual(a.escritas.filter(e => e[1] === 'O86' && e[2] === '').length, 2);
-  assert.strictEqual(a.props.salario_extrato, '3'); assert.strictEqual(a.leituras(), 0);
+  assert.strictEqual(a.props.salario_extrato, '3'); assert.strictEqual(a.leituras(), 2);
   assert(!a.chamadas.includes('modulo'), 'não roda cartões/XP');
   casos += 5;
+}
+{
+  // 28/11/2026 (pente fino final, bug 2): digitando rápido, o Google às vezes não entrega uma edição, e o evento chega
+  // com a caixa já tendo o valor seguinte. Antes a caixa apagava e o 400 sumia sem ir para o extrato.
+  const a = ambiente();
+  a.props.salario_extrato = '0';
+  a.put('FICHA PESSOAL', 'O86', 400);
+  a.ctx.onEdit(a.evento('FICHA PESSOAL', 'O86', 86, 15, undefined, '200'));
+  assert.strictEqual(a.escritas.filter(e => e[1] === 'O86' && e[2] === '').length, 0, 'o 400 não pode sumir');
+  assert.strictEqual(a.ctx.SpreadsheetApp.getActive().getSheetByName('FICHA PESSOAL').getRange('O86').getValue(), 400);
+  // O 200 entrou mesmo assim: o jogador digitou.
+  assert.deepStrictEqual(a.escritas.filter(e => e[0] === 'EXTRATO').map(e => e[2][0][1]), [200]);
+  // Quando o evento do 400 chega, ele entra e a caixa apaga.
+  a.ctx.onEdit(a.evento('FICHA PESSOAL', 'O86', 86, 15, undefined, '400'));
+  assert.deepStrictEqual(a.escritas.filter(e => e[0] === 'EXTRATO').map(e => e[2][0][1]), [200, 400]);
+  assert.strictEqual(a.escritas.filter(e => e[1] === 'O86' && e[2] === '').length, 1);
+  // O preparador das oficiais: o Salarios.gs de antes (o de agora com os pares desfeitos) vira o de agora, uma vez só,
+  // nos dois fins de linha. (missoes_enxutas.js e a cadeia do extrato, mais abaixo, não entram: o preparar_salario_extrato.js já copia o bloco novo.)
+  const cx = require('../diagnostico-android/preparar_caixa_dinheiro.js');
+  const atualCx = fs.readFileSync(path.join(raiz, 'apps-script/Salarios.gs'), 'utf8');
+  const velhoCx = cx.aplicar(atualCx, cx.PARES.map(([x, y]) => [y, x]), 'desfazer');
+  const crlf = s => s.split('\n').join('\r\n');
+  assert.strictEqual(cx.preparar(velhoCx), atualCx);
+  assert.strictEqual(cx.preparar(crlf(velhoCx)), crlf(atualCx));
+  assert.throws(() => cx.preparar(atualCx), /já presente/);
+  assert.throws(() => cx.preparar(velhoCx.replace('} else caixa.clearContent();', '}')), /divergente/);
+  new vm.Script(cx.trecho()); new vm.Script(cx.trecho(true));
+  // Zero com outro número na caixa: também não apaga.
+  a.put('FICHA PESSOAL', 'O86', -300);
+  a.ctx.onEdit(a.evento('FICHA PESSOAL', 'O86', 86, 15, undefined, '0'));
+  assert.strictEqual(a.escritas.filter(e => e[1] === 'O86' && e[2] === '').length, 1);
+  // O mesmo valor como o Android manda ("¥ 2.000") e a caixa com o número: apaga.
+  a.put('FICHA PESSOAL', 'O86', 2000);
+  a.ctx.onEdit(a.evento('FICHA PESSOAL', 'O86', 86, 15, undefined, '¥ 2.000'));
+  assert.strictEqual(a.escritas.filter(e => e[1] === 'O86' && e[2] === '').length, 2);
+  casos += 12;
 }
 {
   // Cópia sem a contagem: lê a última linha do extrato uma vez. Fórmula/colagem sem e.value: lê a caixa.
