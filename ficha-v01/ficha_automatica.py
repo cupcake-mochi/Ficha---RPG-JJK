@@ -485,14 +485,19 @@ def trocas(layout, CAT=None):
     def fora(prefixo, teto=6):
         ns = [_N(idx[prefixo + n]) for n, _, _ in ix.ATRS]
         return "OR(" + ",".join(f"{x}<0,{x}>{teto},{x}<>INT({x})" for x in ns) + ")"
+    # 28/11/2026 (1.6 do pente final): o texto que não é número ("três") valia 0 em silêncio. Agora acende o aviso.
+    def em_texto(prefixo):
+        rs = [_A(idx[prefixo + n]) for n, _, _ in ix.ATRS]
+        return "OR(" + ",".join(f'AND({r}&""<>"",ISERROR(VALUE({r}&"")))' for r in rs) + ")"
+    TEXTO_PONTO = '"Ponto em texto: escreva o número"'
     poe("pontos disponíveis",
-        f'=IF({fora("atr_base_", R["teto_atributo"])},"Ponto fora de 0 a {R["teto_atributo"]}",'
+        f'=IF({em_texto("atr_base_")},{TEXTO_PONTO},IF({fora("atr_base_", R["teto_atributo"])},"Ponto fora de 0 a {R["teto_atributo"]}",'
         f'IF({H_["pontos distribuídos"]}>{H_["pontos de atributo"]},{H_["pontos distribuídos"]}-{H_["pontos de atributo"]}&" a mais",'
         f'IF({H_["maior atributo"]}>{R["teto_atributo"]},"Um atributo passou de {R["teto_atributo"]}",'
         f'IF(AND({H_["marcos que já passou"]}=0,{H_["maior atributo pequeno"]}>{R["teto_criacao"]}),"Na criação, nenhum acima de {R["teto_criacao"]}",'
-        f'{H_["pontos de atributo"]}-{H_["pontos distribuídos"]}&" de "&{H_["pontos de atributo"]}))))')
-    poe("pontos de corpo", f'="Pontos de Marco de Corpo Disponíveis - "&IF({fora("corpo_")},"Ponto fora de 0 a 6",'
-        f'{texto(H_["pontos de Corpo usados"], H_["marcos de Corpo"])})')
+        f'{H_["pontos de atributo"]}-{H_["pontos distribuídos"]}&" de "&{H_["pontos de atributo"]})))))')
+    poe("pontos de corpo", f'="Pontos de Marco de Corpo Disponíveis - "&IF({em_texto("corpo_")},{TEXTO_PONTO},IF({fora("corpo_")},"Ponto fora de 0 a 6",'
+        f'{texto(H_["pontos de Corpo usados"], H_["marcos de Corpo"])}))')
     poe("marcos escolhidos",
         f'=IF({H_["marcos escolhidos"]}>{H_["marcos que já passou"]},{H_["marcos escolhidos"]}-{H_["marcos que já passou"]}&" a mais",'
         f'IF({H_["marcos que já passou"]}=0,"Escolha 1 a cada 4 Nv",'
