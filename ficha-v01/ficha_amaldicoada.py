@@ -854,12 +854,12 @@ def trocas(layout, CAT=None, TEC=None):
         ines, cert = P("lg"), P("mr")
         lim = f'INDEX({D.faixa("classe", so=7)},{Cc})'
         erros = [
-            _se(f'AND({P("liberação")}=1,{P("vaga")}>{LIBS})', f'"O nível "&{NIV}&" dá "&{LIBS}&" Liberação Máxima"'),
+            _se(f'AND({P("liberação")}=1,{P("vaga")}>{LIBS})', f'"O nível "&{NIV}&" dá "&{LIBS}&IF({LIBS}=1," Liberação Máxima"," Liberações Máximas")'),
             _se(f"{Cc}>{MAXC}", f'"Classe "&{Cc}&": o nível "&{NIV}&" libera até a "&{MAXC}'),
             _se(f'{P("x0")}=1', f'"Família Fechada: a Forma "&{forma}'),
             _se(f'{P("nm")}>{lim}', f'{P("nm")}&" Melhorias: a Classe "&{Cc}&" aceita "&{lim}'),
             _se(f'{P("nr")}>{N_RES}', f'{P("nr")}&" Restrições"&IF({P("emb")}=1,", contando a que a Forma "&{forma}&" já traz","")&": o limite é {N_RES}"'),
-            _se(f'{P("s")}<0', f'"Orçamento estourado: faltam "&(-{P("s")})&IF({P("s")}<-1," pontos"," ponto")'),
+            _se(f'{P("s")}<0', f'IF({P("s")}<-1,"Orçamento estourado: faltam "&(-{P("s")})&" pontos","Orçamento estourado: falta 1 ponto")'),
             _se(f'AND({ines}=1,{cert}=1)', '"Inescapável e Certeiro: marque só um"'),
             _se(f'AND({ines}=1,OR({P("nm")}>1,{P("nr")}>0))', '"Inescapável não aceita outra peça"'),
             _se(f'AND({P("liberação")}=1,{Cc}<{R["liberacao"]["classe_minima"]})',

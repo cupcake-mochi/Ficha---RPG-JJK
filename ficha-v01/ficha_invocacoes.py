@@ -820,7 +820,7 @@ def trocas(layout, cor_da_barra=None):
             _se(f'AND({Cc}>0,{P("nr")}>{N_RES})', f'{P("nr")}&" Restrições"&IF({P("emb")}=1,", contando a que a Forma "&{forma}&" já traz","")&": o limite é {N_RES}"'),
             _se(f'AND({Cc}=0,COUNTIF({RR},"?*")>1)', '"A básica aceita uma Restrição Leve"'),
             _se(f'AND({Cc}=0,{nao_leve(cel["dev"])}>0)', '"A básica só aceita Restrição Leve"'),
-            _se(f'AND({Cc}>0,{P("s")}<0)', f'"Orçamento estourado: faltam "&(-{P("s")})&IF({P("s")}<-1," pontos"," ponto")'),
+            _se(f'AND({Cc}>0,{P("s")}<0)', f'IF({P("s")}<-1,"Orçamento estourado: faltam "&(-{P("s")})&" pontos","Orçamento estourado: falta 1 ponto")'),
             _se(f'AND({ines}=1,{cert}=1)', '"Inescapável e Certeiro: marque só um"'),
             _se(f'AND({ines}=1,OR({P("nm")}>1,{P("nr")}>0))', '"Inescapável não aceita outra peça"'),
         ]

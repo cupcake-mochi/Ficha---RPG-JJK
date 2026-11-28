@@ -178,7 +178,7 @@ def monta(f, c, fam, nivel, lib=False, vaga=1):
     forma, maxc, libs = FORMAS[f["forma"]], maior_classe(nivel), liberacoes(nivel)
     erros, avisos, gasto, precos = [], [], 0, []
     if lib and vaga > libs:
-        erros.append(f"O nível {nivel} dá {libs} Liberação Máxima")
+        erros.append(f"O nível {nivel} dá {libs} " + ("Liberação Máxima" if libs == 1 else "Liberações Máximas"))
     if c > maxc:
         erros.append(f"Classe {c}: o nível {nivel} libera até a {maxc}")
     if forma["custa"]:
@@ -222,7 +222,7 @@ def monta(f, c, fam, nivel, lib=False, vaga=1):
         avisos.append(f"Devolução perdida: {perde} ponto{'s' if perde > 1 else ''} sem Melhoria para pagar")
     s = 3 * c - gasto + usa
     if s < 0:
-        erros.append(f"Orçamento estourado: faltam {-s} ponto{'s' if s < -1 else ''}")
+        erros.append(f"Orçamento estourado: faltam {-s} pontos" if s < -1 else "Orçamento estourado: falta 1 ponto")
     dados = max(0, s) + (c if lib else 0)
     bases = [x["nome"] for x in res]
     if sum(1 for b in bases if b in FREQUENCIA) > 1:
