@@ -92,7 +92,10 @@ def trocas(layout, fp_tr):
     for k, (campo, rot, _) in enumerate(fp.CAPS):
         l_, c_ = ix._lc(idx[campo])
         txt = fp._A(G["cap_texto"][k], fp.FP)
-        bloco = (f'"{rot} · "&${ix._letras(c_)}${l_}&IF(${ix._letras(c_)}${l_ + 1}="",""," · "&${ix._letras(c_)}${l_ + 1})&CHAR(10)&'
+        # 28/11/2026 (item 8 do pente final): a criada tem nome "Criada com o mestre" e frequência "criada com o mestre";
+        # a frequência que diz o mesmo que o nome não se repete
+        nome_, freq_ = f"${ix._letras(c_)}${l_}", f"${ix._letras(c_)}${l_ + 1}"
+        bloco = (f'"{rot} · "&{nome_}&IF(OR({freq_}="",LOWER({freq_})=LOWER({nome_})),""," · "&{freq_})&CHAR(10)&'
                  f'IF({txt}="","(o texto é escrito na FICHA PESSOAL)",{txt})')
         if campo == "marcante":
             ce4 = fp._A(G["ce4"], fp.FP)
