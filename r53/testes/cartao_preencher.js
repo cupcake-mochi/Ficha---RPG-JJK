@@ -68,7 +68,10 @@ for (let r = 2; r <= 40; r++) {
     ok(f.includes('="Leve",ROUNDUP(') && f.includes('="Média",'), 'a devolução da Restrição ' + i + ', linha ' + r);
   }
   ok(!/(Melhoria|Restrição) não cadastrada/.test(am('erros', r)), 'o nome da peça ainda é conferido no catálogo, linha ' + r);
+  // 28/11/2026 (revisão da rodada 3): cura e PV temporário exigem Amparo (R68); com a Fechada, a função vira erro
+  ok(am('erros', r).includes('VLOOKUP("Amparo",') && am('erros', r).includes('" pede Amparo"'), 'a função não confere o Amparo, linha ' + r);
 }
+ok(am('erros', 38).includes('"Liberação Máxima não serve para cura nem PV temporário"'), 'o erro da Liberação não fala do PV temporário');
 // a Liberação começa em Rodada inteira; o feitiço, em Padrão
 ok(valor(FA, naFicha(am('acao', 2))) === 'Padrão', 'a ação do feitiço 1');
 ok(valor(FA, naFicha(am('acao', 38))) === 'Rodada inteira', 'a ação da Liberação 1');
@@ -99,5 +102,18 @@ ok((calc[String.fromCharCode(64 + rotulos.DANO[1]) + (rotulos.DANO[0] + 2)] || '
 ok((calc[String.fromCharCode(64 + rotulos['PV TEMP.'][1]) + (rotulos['PV TEMP.'][0] + 2)] || '').includes('3*MAX(0,'), 'o PV temporário é 3 por dado');
 const montagem = Object.entries(calc).find(([, f]) => f.includes('marque uma função'));
 ok(montagem, 'a montagem da Máxima não avisa quando falta ou sobra função');
+// 28/11/2026: a cura e o PV temporário da Máxima exigem Amparo (R68, tabela "Dano, cura ou vida temporária")
+const [cx_cura, cx_vt] = ['CURA', 'PV TEMP.'].map(k => "'FICHA AMALDIÇOADA'!$" + letraDe(rotulos[k][1]) + '$' + (rotulos[k][0] + 1));
+ok(montagem && montagem[1].includes('VLOOKUP("Amparo",') && montagem[1].includes('" · pede Amparo"') &&
+   montagem[1].includes('OR(' + cx_cura + '=TRUE,' + cx_vt + '=TRUE)'), 'a montagem da Máxima não confere o Amparo na cura e no PV temporário');
 
+// 28/11/2026 (1.5 no bot): o voto do iniciante sai na ANALISE, na última linha, lendo a caixinha certa. A chave entra
+// depois do deslocamento das linhas da FICHA AMALDIÇOADA: um endereço velho cairia 13 linhas acima
+const AN = aba('ANALISE');
+const anRow = AN && Math.max(...AN.vals.filter(v => v[1] === 1 && v[2]).map(v => v[0]));
+ok(AN && valor(AN, 'A' + anRow) === 'aptidao.voto_iniciante', 'a última chave da ANALISE não é o voto do iniciante');
+const votoA1 = /^=N\('FICHA AMALDIÇOADA'!\$([A-Z]+)\$(\d+)\)&""$/.exec(String(valor(AN, 'B' + anRow)));
+ok(votoA1 && caixinha(votoA1[1] + votoA1[2]) && valor(FA, votoA1[1] + votoA1[2]) === false, 'o voto da ANALISE não lê uma caixinha');
+ok(votoA1 && FA.vals.some(v => v[0] === +votoA1[2] && v[1] < col(votoA1[1]) && /VOTO DO INICIANTE/.test(String(v[2]))),
+   'o voto da ANALISE não lê a caixinha do voto do iniciante');
 console.log(JSON.stringify({resultado: 'OK', verificacoes: n}));

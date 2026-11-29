@@ -80,6 +80,8 @@ for (let r = 2; r <= 157; r++) {
   ok(alcance && carta('alcance', r).includes(',$' + letra(CARTA.q1) + r + ','), 'em branco, o alcance cai no alcance base, linha ' + r);
   ok(carta('resolve', r).includes('"Automático"') && carta('resolve', r).includes('" · metade"'), 'as caixinhas mudam o resolve, linha ' + r);
   ok(!/(Melhoria|Restrição) não cadastrada/.test(carta('erros', r)), 'o nome da peça ainda é conferido no catálogo, linha ' + r);
+  // 28/11/2026 (revisão da rodada 3): cura e PV temporário exigem Amparo aberta na ficha da entidade (R68)
+  ok(/COUNTIF\(INDEX\([^)]*\),"Amparo"\)=0/.test(carta('erros', r)) && carta('erros', r).includes('" pede Amparo aberta"'), 'a função não confere o Amparo, linha ' + r);
   ok(carta('ampliar', r).includes('Melhorias: '), 'a linha do limite, linha ' + r);
 }
 
