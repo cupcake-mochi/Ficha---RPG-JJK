@@ -783,8 +783,13 @@ def trocas(layout, cor_da_barra=None):
         fun = f'{cx("funcao")}&""'
         o["tp"] = f'=IF({fun}="{fa.FUNCOES[1]}",1,IF({fun}="{fa.FUNCOES[2]}",2,0))'
         tp = P("tp")
-        base = (f'IF({Cc}=0,0,IF({tp}=1,INDEX({PRECOS},MAX(1,{Cc}),2),IF({tp}=2,IF({da_forma(1)}="Área",'
-                f'INDEX({PRECOS},MAX(1,{Cc}),2),INDEX({PRECOS},MAX(1,{Cc}),1)),0)))')
+        # 28/11/2026 (revisão do 1.2): Guarda, Impulso ou Firmeza numa Forma de Área (coletivo) pagam a Média mesmo no
+        # Dano (livro, cap. das entidades: "Impulso coletivo de Classe 1. Base Média 1 + Aura 1 + Impulso 1 − Gesto 1")
+        area = f'{da_forma(1)}="Área"'
+        beneficio = f'(COUNTIF({M},"Guarda*")+COUNTIF({M},"Impulso*")+COUNTIF({M},"Firmeza*"))>0'
+        base = (f'IF({Cc}=0,0,IF(OR({tp}=1,AND({area},OR({tp}=2,{beneficio}))),INDEX({PRECOS},MAX(1,{Cc}),2),'
+                f'IF({tp}=2,INDEX({PRECOS},MAX(1,{Cc}),1),0)))')
+        fora = f'AND({fun}<>"",{tp}=0,{fun}<>"{fa.FUNCOES[0]}")'
         o["lg"] = f'=IF({cx("ines")}=TRUE,1,0)'                 # a caixinha Inescapável
         o["mr"] = f'=IF({cx("cert")}=TRUE,1,0)'                 # a caixinha Certeiro
         o["nm"] = f'=COUNTIF({M},"?*")'
@@ -823,6 +828,8 @@ def trocas(layout, cor_da_barra=None):
             _se(f'AND({Cc}=0,{lf}>0,{da_forma(10)}=0)', f'{forma}&" não existe na Classe 0"'),
             _se(f'AND({Cc}>0,{P("nm")}>{lim})', f'{P("nm")}&" Melhorias: a Classe "&{Cc}&" aceita "&{lim}'),
             _se(f'AND({Cc}=0,{P("nm")}>1)', '"A básica aceita uma Melhoria"'),
+            # livro, "Básica benéfica": cura e benefícios coletivos não existem na Classe 0, e os dados não viram PV
+            _se(f'AND({Cc}=0,{P("tem")}=1,{tp}>0)', '"A básica não cura nem dá PV temporário"'),
             _se(f'AND({Cc}=0,{nao_leve(cel["preco"])}>0)', '"A básica só aceita Melhoria Leve"'),
             _se(f'AND({Cc}>0,{P("nr")}>{N_RES})', f'{P("nr")}&" Restrições"&IF({P("emb")}=1,", contando a que a Forma "&{forma}&" já traz","")&": o limite é {N_RES}"'),
             _se(f'AND({Cc}=0,COUNTIF({RR},"?*")>1)', '"A básica aceita uma Restrição Leve"'),
@@ -840,6 +847,7 @@ def trocas(layout, cor_da_barra=None):
             _se(f'{P("perde")}>{dtq}', f'"Devolução perdida: "&({P("perde")}-{dtq})&IF({P("perde")}-{dtq}>1," pontos"," ponto")&" sem Melhoria para pagar"'),
             _se(f'{P("ct")}>0', f'{P("ct")}&IF({P("ct")}>1," Melhorias sem peso"," Melhoria sem peso")'),
             _se(f'{P("ptr")}>0', f'{P("ptr")}&IF({P("ptr")}>1," Restrições sem peso"," Restrição sem peso")'),
+            _se(fora, f'"Função "&{fun}&" fora da lista: vale Dano"'),
         ]
         o["avisos"] = f'=IF({P("tem")}=0,"",TEXTJOIN(" · ",TRUE,{",".join(avisos)}))'
         o["na"] = "=" + conta_txt(P("avisos"))
@@ -861,7 +869,7 @@ def trocas(layout, cor_da_barra=None):
         o["q1"] = f'=IF({lf}=0,"",INDEX({ALC1},{na_tabela},1)&INDEX({ALC2},{na_tabela},1))'
         o["alcance"] = f'=IF({P("tem")}=0,"",IF({cx("alcance")}&""="",{P("q1")},{cx("alcance")}&""))'
         o["conta"] = (f'=IF({P("tem")}=0,"",IF({Cc}=0,{P("db")}&"d6"&IF({P("nm")}>0," − 1 = "&{P("d")}&"d6"," da básica do nível "&{NV}),'
-                      f'{P("pts")}&" − "&{P("g")}&IF({tp}>0," − "&{base}&" de base","")&IF({P("usa")}>0," + "&{P("usa")},"")&" = "'
+                      f'{P("pts")}&" − "&{P("g")}&IF({base}>0," − "&{base}&" de base","")&IF({P("usa")}>0," + "&{P("usa")},"")&" = "'
                       f'&IF({tp}=2,3*{P("d")}&" PV temporários",{P("d")}&"d8"&IF({tp}=1," de cura"," · teto "&4*{Cc}&"d8")))'
                       f'&IF({P("q1")}<>""," · alcance base "&{P("q1")},""))')
         o["ampliar"] = (f'=IF({P("tem")}=0,"",IF({Cc}=0,"Básica: uma Melhoria Leve e uma Restrição Leve",'
@@ -946,8 +954,9 @@ NOTAS = {
     "acao_carta": "A ação que você gasta para ela usar a habilidade. A básica é a atuação básica dela.",
     "alcance_carta": "Escreva o alcance e a área. Em branco, vale o alcance base da Forma, que aparece na CONTA.",
     "funcao": "A função da habilidade: Dano, Cura ou PV temporário. Em branco, vale Dano. A Cura paga uma base Média da "
-              "Classe; o PV temporário paga Leve, ou Média se a Forma for de Área (coletivo). A base não tem desconto de "
-              "Família e a devolução não paga ela.",
+              "Classe; o PV temporário paga Leve, ou Média se a Forma for de Área (coletivo). Guarda, Impulso ou Firmeza "
+              "numa Forma de Área também pagam a Média, mesmo no Dano. A básica (Classe 0) não cura nem dá PV "
+              "temporário. A base não tem desconto de Família e a devolução não paga ela.",
     "preco": "O peso da Melhoria: Leve, Média ou Pesada (com · Livre quando ela é de uma Família Livre). A ficha tira o "
              "preço da tabela das invocações pela Classe. O nome da Melhoria é livre.",
     "devolve": "O peso da Restrição: a Leve devolve metade da Classe (para cima), a Média devolve a Classe. A devolução só "

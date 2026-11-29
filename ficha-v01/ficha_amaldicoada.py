@@ -839,9 +839,14 @@ def trocas(layout, CAT=None, TEC=None):
         fun = f'{_A(cel["funcao"], AM)}&""'
         o["tp"] = f'=IF({fun}="{FUNCOES[1]}",1,IF({fun}="{FUNCOES[2]}",2,0))'
         tp = P("tp")
-        # a base da função: Média na cura e no PV temporário de Área, Leve no PV temporário individual
-        base = (f'IF({tp}=1,INDEX({PRECOS},{Cc},2),IF({tp}=2,IF({da_forma(1)}="Área",INDEX({PRECOS},{Cc},2),'
-                f'INDEX({PRECOS},{Cc},1)),0))')
+        # a base da função (R68, "Funções e pontos que sobram"): Média na cura e em tudo que é coletivo (Forma de Área com
+        # PV temporário, ou com Guarda, Impulso ou Firmeza, mesmo num feitiço de dano); Leve no PV temporário individual.
+        # 28/11/2026 (revisão do 1.2): o benefício coletivo pagava 0 com a função Dano
+        area = f'{da_forma(1)}="Área"'
+        beneficio = f'(COUNTIF({M},"Guarda*")+COUNTIF({M},"Impulso*")+COUNTIF({M},"Firmeza*"))>0'
+        base = (f'IF(OR({tp}=1,AND({area},OR({tp}=2,{beneficio}))),INDEX({PRECOS},{Cc},2),'
+                f'IF({tp}=2,INDEX({PRECOS},{Cc},1),0))')
+        fora = f'AND({fun}<>"",{tp}=0,{fun}<>"{FUNCOES[0]}")'
         o["lg"] = f"=IF({_A(cel['ines'], AM)}=TRUE,1,0)"               # a caixinha Inescapável
         o["mr"] = f"=IF({_A(cel['cert'], AM)}=TRUE,1,0)"               # a caixinha Certeiro
         o["nm"] = f'=COUNTIF({M},"?*")'
@@ -884,7 +889,7 @@ def trocas(layout, CAT=None, TEC=None):
         o["erros"] = f'=IF({P("tem")}=0,"",TEXTJOIN(" · ",TRUE,{",".join(erros)}))'
         o["ne"] = "=" + conta_txt(P("erros"))
         nd8 = f'IFERROR(VALUE(REGEXEXTRACT(LOWER({_A(cel["dano"], AM)}&""),"([0-9]+) *d8")),0)'
-        npv = f'IFERROR(VALUE(REGEXEXTRACT(LOWER({_A(cel["dano"], AM)}&""),"([0-9]+) *(?:pv|vida)")),0)'
+        npv = f'IFERROR(VALUE(REGEXEXTRACT(LOWER({_A(cel["dano"], AM)}&""),"([0-9]+) *(?:de +)?(?:pv|vida|pontos de vida)")),0)'
         avisos = [
             _se(f'{P("dv0")}>2*{Cc}', f'"A devolução parou no teto de "&2*{Cc}'),
             # a devolução do Toque que sobra se perde sem aviso: um Toque sem Melhoria é montagem comum, não engano
@@ -895,10 +900,12 @@ def trocas(layout, CAT=None, TEC=None):
             # "Funções e pontos que sobram"); o primeiro "Nd8" escrito acima dos pontos vira aviso. Com o orçamento já
             # estourado o erro basta
             _se(f'AND({P("s")}>=0,{tp}<>2,{nd8}>{P("d")})',
-                f'IF({tp}=1,"Cura","Dano")&" escrito "&{nd8}&"d8: a conta dá "&{P("d")}&IF({P("d")}=1," ponto"," pontos")'),
+                f'IF({tp}=1,"Cura escrita ","Dano escrito ")&{nd8}&"d8: a conta dá "&{P("d")}&IF({P("d")}=1," ponto"," pontos")'),
             # 28/11/2026 (1.2): no PV temporário cada ponto vale 3; o primeiro "N PV" escrito acima disso vira aviso
             _se(f'AND({P("s")}>=0,{tp}=2,{npv}>3*{P("d")})',
                 f'"PV temporário escrito "&{npv}&": a conta dá "&3*{P("d")}'),
+            # o menu aceita texto fora da lista; o que não for Dano, Cura nem PV temporário vale Dano, e avisa
+            _se(fora, f'"Função "&{fun}&" fora da lista: vale Dano"'),
         ]
         o["avisos"] = f'=IF({P("tem")}=0,"",TEXTJOIN(" · ",TRUE,{",".join(avisos)}))'
         o["na"] = "=" + conta_txt(P("avisos"))
@@ -919,7 +926,7 @@ def trocas(layout, CAT=None, TEC=None):
         # não o 0 em que o orçamento estourado corta; o aviso diz quanto falta
         tot = f'({P("s")}+{P("liberação")}*{Cc})'
         # 28/11/2026 (1.2): a base da cura ou do PV temporário aparece à parte, e o PV temporário mostra os PV
-        o["conta"] = (f'=IF({P("tem")}=0,"",3*{Cc}&" − "&{P("g")}&IF({tp}>0," − "&{base}&" de base","")&IF({P("usa")}>0," + "&{P("usa")},"")'
+        o["conta"] = (f'=IF({P("tem")}=0,"",3*{Cc}&" − "&{P("g")}&IF({base}>0," − "&{base}&" de base","")&IF({P("usa")}>0," + "&{P("usa")},"")'
                       f'&IF({P("liberação")}=1," + "&{Cc},"")'
                       f'&" = "&IF({tot}<0,"−"&(-{tot}),{tot})&IF(ABS({tot})=1," ponto"," pontos")'
                       f'&IF({tp}=2,IF({tot}>0," = "&3*{tot}&" PV temporários",""),IF({tp}=1,""," · teto "&4*{Cc}&" dados"))'
@@ -1167,8 +1174,9 @@ NOTAS = {
     "dano_feitico": "Escreva o dano, a cura ou os PV temporários do feitiço, por exemplo 4d8 ou 6 PV. A CONTA mostra quantos "
                     "pontos sobram: cada ponto vira 1d8 de dano, 1d8 de cura ou 3 PV temporários.",
     "funcao": "A função do feitiço: Dano, Cura ou PV temporário. Em branco, vale Dano. A Cura paga uma base Média da "
-              "Classe; o PV temporário paga Leve, ou Média se a Forma for de Área (coletivo). A base não tem desconto de "
-              "Família e a devolução não paga ela. A Liberação Máxima não serve para cura.",
+              "Classe; o PV temporário paga Leve, ou Média se a Forma for de Área (coletivo). Guarda, Impulso ou Firmeza "
+              "numa Forma de Área também pagam a Média, mesmo no Dano. A base não tem desconto de Família e a devolução "
+              "não paga ela. A Liberação Máxima não serve para cura.",
     "acao": "A ação de conjurar: Padrão, ou a que uma Melhoria der (Rápido dá Bônus, Reação dá Reação, Atrasar dá a rodada "
             "inteira, e Carregar soma um turno).",
     "alcance_feitico": "O alcance do feitiço. Em branco, vale o alcance base da Forma na Classe, que aparece na CONTA. Longe e "
