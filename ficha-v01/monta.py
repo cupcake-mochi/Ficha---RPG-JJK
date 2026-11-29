@@ -266,7 +266,9 @@ _PERSONAGEM = b47_personagem.aplica(LAYOUT, dict(
     abas={'forma':'DADOS_FORMAS','aptidao':'DADOS_APTIDOES','talento':'DADOS_TALENTOS'},
     # Etapa 5 da versão rápida (26/11/2026): Forma custom saiu; as vagas ficam em branco no mesmo lugar.
     leves=('forma',),
-    chave_aviso_uso=lambda grupo,n: f'aviso.personagem.{grupo}.{n}'))
+    chave_aviso_uso=lambda grupo,n: f'aviso.personagem.{grupo}.{n}',
+    # 28/11/2026 (1.5): a caixinha do voto do iniciante deixa o Domínio Simples valer com Refino 4
+    verificacoes={'voto_iniciante': "('FICHA AMALDIÇOADA'!$"+_FAM['G']['voto_iniciante'][0]+"$"+_FAM['G']['voto_iniciante'][1:]+"=TRUE)"}))
 import entidades_custom
 _ENTIDADES = entidades_custom.aplica(LAYOUT, dict(
     inv=_FIV, capacidades=_PCD_CONTRATO['capacidades'],
@@ -424,6 +426,11 @@ import pratica_cotidiana
 _PRATICA = pratica_cotidiana.aplica(LAYOUT, _R53, _AN)
 import conjuracao_integridade
 _CONJURACAO = conjuracao_integridade.aplica(LAYOUT, _R53)
+# 28/11/2026 (1.1 do pente final): a ANALISE enxuta. As linhas que a versão rápida manda sempre em branco ficam vazias
+# no mesmo lugar, e a primeira ganha a marca formato.enxuta. Vem depois de tudo que escreve na ANALISE. Ver analise_enxuta.py
+import analise_enxuta
+_ENXUTA = analise_enxuta.aplica(LAYOUT)
+print(f"a ANALISE enxuta: {_ENXUTA['vazias']} linha(s) vazias, a marca na linha {_ENXUTA['marca']}")
 if '--plano-conjuracao' in sys.argv:
     _destino = sys.argv[sys.argv.index('--plano-conjuracao')+1]
     with open(_destino, 'w', encoding='utf-8') as _f:

@@ -326,7 +326,7 @@ def celulas_da_carta(r0, c0):
     return {"titulo": _a1(a, r0 + F_TIT), "classe": _a1(a, r0 + F_NOME), "nome": _a1(b, r0 + F_NOME), "estado": _a1(e, r0 + F_NOME),
             "como": _a1(a, r0 + F_TXT), "forma": _a1(a, r0 + F_N1), "dano": _a1(c, r0 + F_N1), "pe": _a1(e, r0 + F_N1),
             "tdano": _a1(a, r0 + F_N2), "rmenu": _a1(c, r0 + F_N2), "acao": _a1(a, r0 + F_N3), "resolve": _a1(c, r0 + F_N3),
-            "alcance": _a1(a, r0 + F_ALC),
+            "alcance": _a1(a, r0 + F_ALC), "funcao": _a1(d, r0 + F_ALC),
             "mel": [_a1(b, r0 + F_MEL + i) for i in range(N_MEL)], "preco": [_a1(d, r0 + F_MEL + i) for i in range(N_MEL)],
             "res": [_a1(b, r0 + F_RES + i) for i in range(N_RES)], "dev": [_a1(d, r0 + F_RES + i) for i in range(N_RES)],
             "conta": _a1(b, r0 + F_CONTA), "ines": _a1(b, r0 + F_AMP), "cert": _a1(d, r0 + F_AMP),
@@ -777,7 +777,19 @@ def trocas(layout, cor_da_barra=None):
         for k in range(1, N_RES + 1):
             peso = _A(cel["dev"][k - 1], IV)
             o[f"c{k}"] = f'=IF({Cc}=0,0,IF({peso}="Leve",CEILING({Cc}/2,1),IF({peso}="Média",{Cc},0)))'
-        o["emb"], o["tp"], o["tr"] = "=" + da_forma(3), "=" + da_forma(4), "=" + da_forma(6)
+        o["emb"], o["tr"] = "=" + da_forma(3), "=" + da_forma(6)
+        # 28/11/2026 (1.2 do pente final): a função do menu (0 dano, 1 cura, 2 PV temporário), com a base do livro, como
+        # no cartão do personagem (ficha_amaldicoada.FUNCOES). A básica (Classe 0) não paga base
+        fun = f'{cx("funcao")}&""'
+        o["tp"] = f'=IF({fun}="{fa.FUNCOES[1]}",1,IF({fun}="{fa.FUNCOES[2]}",2,0))'
+        tp = P("tp")
+        # 28/11/2026 (revisão do 1.2): Guarda, Impulso ou Firmeza numa Forma de Área (coletivo) pagam a Média mesmo no
+        # Dano (livro, cap. das entidades: "Impulso coletivo de Classe 1. Base Média 1 + Aura 1 + Impulso 1 − Gesto 1")
+        area = f'{da_forma(1)}="Área"'
+        beneficio = f'(COUNTIF({M},"Guarda*")+COUNTIF({M},"Impulso*")+COUNTIF({M},"Firmeza*"))>0'
+        base = (f'IF({Cc}=0,0,IF(OR({tp}=1,AND({area},OR({tp}=2,{beneficio}))),INDEX({PRECOS},MAX(1,{Cc}),2),'
+                f'IF({tp}=2,INDEX({PRECOS},MAX(1,{Cc}),1),0)))')
+        fora = f'AND({fun}<>"",{tp}=0,{fun}<>"{fa.FUNCOES[0]}")'
         o["lg"] = f'=IF({cx("ines")}=TRUE,1,0)'                 # a caixinha Inescapável
         o["mr"] = f'=IF({cx("cert")}=TRUE,1,0)'                 # a caixinha Certeiro
         o["nm"] = f'=COUNTIF({M},"?*")'
@@ -802,7 +814,7 @@ def trocas(layout, cor_da_barra=None):
         o["usa"] = f"=MIN({P('dv')},{soma_m})"
         o["perde"] = f"={P('dv')}-{P('usa')}"
         o["pts"] = f"=IF({Cc}=0,0,INDEX({PONTOS},MAX(1,{Cc})))"
-        o["s"] = f"={P('pts')}-{P('g')}+{P('usa')}"
+        o["s"] = f"={P('pts')}-{P('g')}-{base}+{P('usa')}"
         # na básica o dano são os dados do nível, e a Melhoria Leve tira um; a Restrição Leve devolve o dado
         o["d"] = f"=IF({Cc}=0,MAX(0,{P('db')}-IF(AND({P('nm')}>0,COUNTIF({RR},\"?*\")=0),1,0)),MAX(0,{P('s')}))"
         NV, MAXC = P("nv"), P("mx")
@@ -816,6 +828,8 @@ def trocas(layout, cor_da_barra=None):
             _se(f'AND({Cc}=0,{lf}>0,{da_forma(10)}=0)', f'{forma}&" não existe na Classe 0"'),
             _se(f'AND({Cc}>0,{P("nm")}>{lim})', f'{P("nm")}&" Melhorias: a Classe "&{Cc}&" aceita "&{lim}'),
             _se(f'AND({Cc}=0,{P("nm")}>1)', '"A básica aceita uma Melhoria"'),
+            # livro, "Básica benéfica": cura e benefícios coletivos não existem na Classe 0, e os dados não viram PV
+            _se(f'AND({Cc}=0,{P("tem")}=1,{tp}>0)', '"A básica não cura nem dá PV temporário"'),
             _se(f'AND({Cc}=0,{nao_leve(cel["preco"])}>0)', '"A básica só aceita Melhoria Leve"'),
             _se(f'AND({Cc}>0,{P("nr")}>{N_RES})', f'{P("nr")}&" Restrições"&IF({P("emb")}=1,", contando a que a Forma "&{forma}&" já traz","")&": o limite é {N_RES}"'),
             _se(f'AND({Cc}=0,COUNTIF({RR},"?*")>1)', '"A básica aceita uma Restrição Leve"'),
@@ -833,6 +847,7 @@ def trocas(layout, cor_da_barra=None):
             _se(f'{P("perde")}>{dtq}', f'"Devolução perdida: "&({P("perde")}-{dtq})&IF({P("perde")}-{dtq}>1," pontos"," ponto")&" sem Melhoria para pagar"'),
             _se(f'{P("ct")}>0', f'{P("ct")}&IF({P("ct")}>1," Melhorias sem peso"," Melhoria sem peso")'),
             _se(f'{P("ptr")}>0', f'{P("ptr")}&IF({P("ptr")}>1," Restrições sem peso"," Restrição sem peso")'),
+            _se(fora, f'"Função "&{fun}&" fora da lista: vale Dano"'),
         ]
         o["avisos"] = f'=IF({P("tem")}=0,"",TEXTJOIN(" · ",TRUE,{",".join(avisos)}))'
         o["na"] = "=" + conta_txt(P("avisos"))
@@ -854,7 +869,8 @@ def trocas(layout, cor_da_barra=None):
         o["q1"] = f'=IF({lf}=0,"",INDEX({ALC1},{na_tabela},1)&INDEX({ALC2},{na_tabela},1))'
         o["alcance"] = f'=IF({P("tem")}=0,"",IF({cx("alcance")}&""="",{P("q1")},{cx("alcance")}&""))'
         o["conta"] = (f'=IF({P("tem")}=0,"",IF({Cc}=0,{P("db")}&"d6"&IF({P("nm")}>0," − 1 = "&{P("d")}&"d6"," da básica do nível "&{NV}),'
-                      f'{P("pts")}&" − "&{P("g")}&IF({P("usa")}>0," + "&{P("usa")},"")&" = "&{P("d")}&"d8 · teto "&4*{Cc}&"d8")'
+                      f'{P("pts")}&" − "&{P("g")}&IF({base}>0," − "&{base}&" de base","")&IF({P("usa")}>0," + "&{P("usa")},"")&" = "'
+                      f'&IF({tp}=2,3*{P("d")}&" PV temporários",{P("d")}&"d8"&IF({tp}=1," de cura"," · teto "&4*{Cc}&"d8")))'
                       f'&IF({P("q1")}<>""," · alcance base "&{P("q1")},""))')
         o["ampliar"] = (f'=IF({P("tem")}=0,"",IF({Cc}=0,"Básica: uma Melhoria Leve e uma Restrição Leve",'
                         f'"Melhorias: "&{P("nm")}&" de "&{lim}&" · Restrições: "&{P("nr")}&" de {N_RES}"&IF({P("emb")}=1," (a Forma já traz uma)","")))')
@@ -937,6 +953,10 @@ NOTAS = {
     "dano_carta": "Escreva o dano da habilidade (ex.: 3d8 Cortante). A CONTA embaixo mostra quantos dados os pontos pagam.",
     "acao_carta": "A ação que você gasta para ela usar a habilidade. A básica é a atuação básica dela.",
     "alcance_carta": "Escreva o alcance e a área. Em branco, vale o alcance base da Forma, que aparece na CONTA.",
+    "funcao": "A função da habilidade: Dano, Cura ou PV temporário. Em branco, vale Dano. A Cura paga uma base Média da "
+              "Classe; o PV temporário paga Leve, ou Média se a Forma for de Área (coletivo). Guarda, Impulso ou Firmeza "
+              "numa Forma de Área também pagam a Média, mesmo no Dano. A básica (Classe 0) não cura nem dá PV "
+              "temporário. A base não tem desconto de Família e a devolução não paga ela.",
     "preco": "O peso da Melhoria: Leve, Média ou Pesada (com · Livre quando ela é de uma Família Livre). A ficha tira o "
              "preço da tabela das invocações pela Classe. O nome da Melhoria é livre.",
     "devolve": "O peso da Restrição: a Leve devolve metade da Classe (para cima), a Média devolve a Classe. A devolução só "
@@ -1033,7 +1053,9 @@ def _carta(f, tr, r0, c0, i, n_ficha, tipo, com_nota):
     assert f.add("cel", c, r0 + F_N2, e, r0 + F_N2, None, nota("rmenu")) == cel["rmenu"]
     assert f.add("cel", a, r0 + F_N3, b, r0 + F_N3, ACOES_DA_ENTIDADE[0 if tipo == "bas" else 1], nota("acao_carta")) == cel["acao"]
     assert f.add("cel", c, r0 + F_N3, e, r0 + F_N3, v("resolve")) == cel["resolve"]
-    assert f.add("cel", a, r0 + F_ALC, e, r0 + F_ALC, None, nota("alcance_carta")) == cel["alcance"]
+    # 28/11/2026 (1.2): o alcance fica em três colunas, e a função (Dano, Cura, PV temporário) ocupa as outras duas
+    assert f.add("cel", a, r0 + F_ALC, c, r0 + F_ALC, None, nota("alcance_carta")) == cel["alcance"]
+    assert f.add("cel", d, r0 + F_ALC, e, r0 + F_ALC, None, nota("funcao")) == cel["funcao"]
     f.add("rot", a, r0 + F_MEL, a, r0 + F_MEL + N_MEL - 1, "MELHORIAS", nota("melhorias"))
     for k in range(N_MEL):
         assert f.add("cel_esq", b, r0 + F_MEL + k, c, r0 + F_MEL + k) == cel["mel"][k]
@@ -1058,6 +1080,7 @@ def _carta(f, tr, r0, c0, i, n_ficha, tipo, com_nota):
     f.menu(cel["tdano"], D.faixa("danos", aba=DI))
     f.menu(cel["rmenu"], D.faixa("resolve", aba=DI))
     f.menu(cel["acao"], '"' + ",".join(ACOES_DA_ENTIDADE) + '"')
+    f.menu(cel["funcao"], '"' + ",".join(fa.FUNCOES) + '"')
     for k in range(N_MEL):
         f.menu(cel["preco"][k], '"' + ",".join(fa.PESOS_MELHORIA) + '"')
     for k in range(N_RES):

@@ -1814,7 +1814,9 @@ checa("o menu de Origem tem o Híbrido e os dois ramos da Restrição Celestial 
 # 14/10/2026 (B47, fase 1): a ANALISE, oculta, para o bot. Cada chave é única e fixa, cada valor é fórmula que lê a ficha,
 # e a aba vai num arquivo de script à parte, juntado pelo juntarAbas_
 _an = wb["ANALISE"] if "ANALISE" in wb.sheetnames else None
-_an_l = [[c_.value for c_ in l_] for l_ in _an.iter_rows(min_row=2, max_col=4)] if _an else []
+# 28/11/2026 (1.1, a ANALISE enxuta): as linhas que a versão rápida mandava em branco ficam vazias no mesmo lugar, e o
+# bot repõe as chaves pela marca formato.enxuta. A linha vazia não é chave
+_an_l = [l_ for l_ in ([c_.value for c_ in l_] for l_ in _an.iter_rows(min_row=2, max_col=4)) if l_[0] is not None] if _an else []
 _an_k = [l_[0] for l_ in _an_l]
 checa("a aba ANALISE existe, oculta, com o cabeçalho chave · valor · célula · parte e mais de 2.000 chaves únicas",
       bool(_an) and _an.sheet_state == "hidden" and [c_.value for c_ in _an[1][:4]] == ["chave", "valor", "célula", "parte"]

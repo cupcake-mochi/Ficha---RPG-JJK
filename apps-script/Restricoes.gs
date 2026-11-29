@@ -32,7 +32,7 @@ var ABAS_DAS_RESTRICOES = [
     "paleta_fixa":true,
     "caixas":[],
     "depois":"GLOSSÁRIO",
-    "geracao":"0374dbdb274c1459",
+    "geracao":"faed6993fb22d030",
     "arquivo":"Restricoes.gs"
   }
 ];

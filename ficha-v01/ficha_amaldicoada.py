@@ -173,6 +173,10 @@ MULTIPLICA = ("Remate", 1.25)
 # como os dados de cada Forma aparecem: 0 dano, 1 cura, 2 vida temporária (3 por ponto), 3 sem dano
 TIPO_DE_DANO = {}  # R53: a função é independente da Forma.
 PESO = {"Leve": 1, "Media": 2, "Média": 2, "Pesada": 3}
+# 28/11/2026 (1.2 do pente final, ok dele): a função do cartão, num menu só. Em branco vale Dano. A base sai do livro
+# (R68, "Funções e pontos que sobram"): Dano 0, Cura direta Média, PV temporário individual Leve, e o coletivo (Forma de
+# Área) uma Média compartilhada. A base não tem desconto de Família nem volta pela devolução
+FUNCOES = ("Dano", "Cura", "PV temporário")
 NOME_DO_PESO = ("Leve", "Média", "Pesada")
 # as peças de Controle que só entram na falha de um TR, mesmo num feitiço de ataque (Controle, no Catálogo do
 # Fundamento); a Melhoria Condição entra no menu como cada uma das treze condições, e todas pedem
@@ -529,7 +533,9 @@ def geometria():
     # (montado antes desta aba) mostra o valor na carta (pedido do Mizuki: "o mecânico, pelo menos o valor")
     g.update({"apt_caixas": t + 1, "apt_refino": f"D{t + 2}", "apt_compradas": f"F{t + 2}", "estimulo": t + 5,
               "apt_cobrir": f"J{t + 2}", "apt_canalizar": f"L{t + 2}", "apt_reacao": f"P{t + 2}",
-              "estimulo_pericia": f"D{t + 6}", "estimulo_teste": f"J{t + 6}", "estimulo_usos": f"P{t + 6}"})
+              "estimulo_pericia": f"D{t + 6}", "estimulo_teste": f"J{t + 6}", "estimulo_usos": f"P{t + 6}",
+              # 28/11/2026 (1.5): a caixinha do voto do iniciante do Domínio Simples, na linha vazia antes do Estímulo
+              "voto_iniciante": f"T{t + 4}"})
     g["cols_apt"] = [("D", "E"), ("F", "H"), ("J", "K"), ("L", "N"), ("P", "T")]
     g["aptidoes"], lin = [], t + 8
     for k, f in _fileiras(APT_LOTE):
@@ -557,7 +563,7 @@ def celulas_do_feitico(r0, c0):
     return {
         "classe": _a1(a, r0), "nome": _a1(b, r0), "estado": _a1(d, r0), "como": _a1(a, r0 + F_TXT),
         "forma": _a1(a, r0 + F_N1), "dano": _a1(b, r0 + F_N1), "pe": _a1(c, r0 + F_N1), "resolve": _a1(d, r0 + F_N1),
-        "acao": _a1(a, r0 + F_N2), "alcance": _a1(b, r0 + F_N2),
+        "acao": _a1(a, r0 + F_N2), "alcance": _a1(b, r0 + F_N2), "funcao": _a1(d, r0 + F_N2),
         "mel": [_a1(b, r0 + F_MEL + i) for i in range(N_MEL)], "preco": [_a1(d, r0 + F_MEL + i) for i in range(N_MEL)],
         "res": [_a1(b, r0 + F_RES + i) for i in range(N_RES)], "dev": [_a1(d, r0 + F_RES + i) for i in range(N_RES)],
         "conta": _a1(b, r0 + F_CONTA), "ampliar": _a1(b, r0 + F_AMP), "avisos": _a1(b, r0 + F_AV),
@@ -828,7 +834,19 @@ def trocas(layout, CAT=None, TEC=None):
         for i in range(1, N_RES + 1):
             peso = _A(cel['dev'][i - 1], AM)
             o[f"c{i}"] = f'=IF({peso}="Leve",ROUNDUP({Cc}/2,0),IF({peso}="Média",{Cc},0))'
-        o["emb"], o["tp"], o["tr"] = "=" + da_forma(5), "=" + da_forma(6), "=" + da_forma(8)
+        o["emb"], o["tr"] = "=" + da_forma(5), "=" + da_forma(8)
+        # 28/11/2026 (1.2): o tp é a função do menu (0 dano, 1 cura, 2 PV temporário), e não mais o da Forma (sempre 0)
+        fun = f'{_A(cel["funcao"], AM)}&""'
+        o["tp"] = f'=IF({fun}="{FUNCOES[1]}",1,IF({fun}="{FUNCOES[2]}",2,0))'
+        tp = P("tp")
+        # a base da função (R68, "Funções e pontos que sobram"): Média na cura e em tudo que é coletivo (Forma de Área com
+        # PV temporário, ou com Guarda, Impulso ou Firmeza, mesmo num feitiço de dano); Leve no PV temporário individual.
+        # 28/11/2026 (revisão do 1.2): o benefício coletivo pagava 0 com a função Dano
+        area = f'{da_forma(1)}="Área"'
+        beneficio = f'(COUNTIF({M},"Guarda*")+COUNTIF({M},"Impulso*")+COUNTIF({M},"Firmeza*"))>0'
+        base = (f'IF(OR({tp}=1,AND({area},OR({tp}=2,{beneficio}))),INDEX({PRECOS},{Cc},2),'
+                f'IF({tp}=2,INDEX({PRECOS},{Cc},1),0))')
+        fora = f'AND({fun}<>"",{tp}=0,{fun}<>"{FUNCOES[0]}")'
         o["lg"] = f"=IF({_A(cel['ines'], AM)}=TRUE,1,0)"               # a caixinha Inescapável
         o["mr"] = f"=IF({_A(cel['cert'], AM)}=TRUE,1,0)"               # a caixinha Certeiro
         o["nm"] = f'=COUNTIF({M},"?*")'
@@ -848,7 +866,7 @@ def trocas(layout, CAT=None, TEC=None):
         # 10/10/2026 (B45): "Restrição paga Melhorias, nunca a Forma"
         o["usa"] = f"=MIN({P('dv')},{soma_m})"
         o["perde"] = f"={P('dv')}-{P('usa')}"
-        o["s"] = f"=3*{Cc}-{P('g')}+{P('usa')}"
+        o["s"] = f"=3*{Cc}-{P('g')}-{base}+{P('usa')}"
         o["d"] = f"=MAX(0,{P('s')})+{P('liberação')}*{Cc}"
         NIV, MAXC, LIBS = H["nível"], H["maior classe"], H["liberações"]
         ines, cert = P("lg"), P("mr")
@@ -871,6 +889,7 @@ def trocas(layout, CAT=None, TEC=None):
         o["erros"] = f'=IF({P("tem")}=0,"",TEXTJOIN(" · ",TRUE,{",".join(erros)}))'
         o["ne"] = "=" + conta_txt(P("erros"))
         nd8 = f'IFERROR(VALUE(REGEXEXTRACT(LOWER({_A(cel["dano"], AM)}&""),"([0-9]+) *d8")),0)'
+        npv = f'IFERROR(VALUE(REGEXEXTRACT(LOWER({_A(cel["dano"], AM)}&""),"([0-9]+) *(?:de +)?(?:pv|vida|pontos de vida)")),0)'
         avisos = [
             _se(f'{P("dv0")}>2*{Cc}', f'"A devolução parou no teto de "&2*{Cc}'),
             # a devolução do Toque que sobra se perde sem aviso: um Toque sem Melhoria é montagem comum, não engano
@@ -880,8 +899,13 @@ def trocas(layout, CAT=None, TEC=None):
             # 27/11/2026 (pente fino, achado 4, ok dele): o dano é caixa de escrever. Cada ponto que sobra vira 1d8 (livro,
             # "Funções e pontos que sobram"); o primeiro "Nd8" escrito acima dos pontos vira aviso. Com o orçamento já
             # estourado o erro basta
-            _se(f'AND({P("s")}>=0,{nd8}>{P("d")})',
-                f'"Dano escrito "&{nd8}&"d8: a conta dá "&{P("d")}&IF({P("d")}=1," ponto"," pontos")'),
+            _se(f'AND({P("s")}>=0,{tp}<>2,{nd8}>{P("d")})',
+                f'IF({tp}=1,"Cura escrita ","Dano escrito ")&{nd8}&"d8: a conta dá "&{P("d")}&IF({P("d")}=1," ponto"," pontos")'),
+            # 28/11/2026 (1.2): no PV temporário cada ponto vale 3; o primeiro "N PV" escrito acima disso vira aviso
+            _se(f'AND({P("s")}>=0,{tp}=2,{npv}>3*{P("d")})',
+                f'"PV temporário escrito "&{npv}&": a conta dá "&3*{P("d")}'),
+            # o menu aceita texto fora da lista; o que não for Dano, Cura nem PV temporário vale Dano, e avisa
+            _se(fora, f'"Função "&{fun}&" fora da lista: vale Dano"'),
         ]
         o["avisos"] = f'=IF({P("tem")}=0,"",TEXTJOIN(" · ",TRUE,{",".join(avisos)}))'
         o["na"] = "=" + conta_txt(P("avisos"))
@@ -901,8 +925,11 @@ def trocas(layout, CAT=None, TEC=None):
         # 28/11/2026 (D1 do pente final): a conta mostra o resultado das parcelas, com o negativo ("3 − 4 = −1 ponto"), e
         # não o 0 em que o orçamento estourado corta; o aviso diz quanto falta
         tot = f'({P("s")}+{P("liberação")}*{Cc})'
-        o["conta"] = (f'=IF({P("tem")}=0,"",3*{Cc}&" − "&{P("g")}&IF({P("usa")}>0," + "&{P("usa")},"")&IF({P("liberação")}=1," + "&{Cc},"")'
-                      f'&" = "&IF({tot}<0,"−"&(-{tot}),{tot})&IF(ABS({tot})=1," ponto"," pontos")&" · teto "&4*{Cc}&" dados"'
+        # 28/11/2026 (1.2): a base da cura ou do PV temporário aparece à parte, e o PV temporário mostra os PV
+        o["conta"] = (f'=IF({P("tem")}=0,"",3*{Cc}&" − "&{P("g")}&IF({base}>0," − "&{base}&" de base","")&IF({P("usa")}>0," + "&{P("usa")},"")'
+                      f'&IF({P("liberação")}=1," + "&{Cc},"")'
+                      f'&" = "&IF({tot}<0,"−"&(-{tot}),{tot})&IF(ABS({tot})=1," ponto"," pontos")'
+                      f'&IF({tp}=2,IF({tot}>0," = "&3*{tot}&" PV temporários",""),IF({tp}=1,""," · teto "&4*{Cc}&" dados"))'
                       f'&IF({P("q1")}<>""," · alcance base "&{P("q1")},""))')
         o["ampliar"] = (f'=IF({P("tem")}=0,"","Melhorias: "&{P("nm")}&" de "&{lim}&" · Restrições: "&{P("nr")}&" de {N_RES}"'
                         f'&IF({P("emb")}=1," (a Forma já traz uma)",""))')
@@ -1144,8 +1171,12 @@ NOTAS = {
     "restricoes": "Até duas, uma por caixa, com o peso ao lado. Restrição paga Melhorias, nunca a Forma: o que "
                   "passar do gasto em Melhorias some.",
     # 26/11/2026 (etapa 3 da versão rápida): as caixas do cartão de preencher
-    "dano_feitico": "Escreva o dano, a cura ou os PV temporários do feitiço, por exemplo 4d8. A CONTA mostra quantos pontos "
-                    "sobram: cada ponto vira 1d8 de dano, 1d8 de cura ou 3 PV temporários.",
+    "dano_feitico": "Escreva o dano, a cura ou os PV temporários do feitiço, por exemplo 4d8 ou 6 PV. A CONTA mostra quantos "
+                    "pontos sobram: cada ponto vira 1d8 de dano, 1d8 de cura ou 3 PV temporários.",
+    "funcao": "A função do feitiço: Dano, Cura ou PV temporário. Em branco, vale Dano. A Cura paga uma base Média da "
+              "Classe; o PV temporário paga Leve, ou Média se a Forma for de Área (coletivo). Guarda, Impulso ou Firmeza "
+              "numa Forma de Área também pagam a Média, mesmo no Dano. A base não tem desconto de Família e a devolução "
+              "não paga ela. A Liberação Máxima não serve para cura.",
     "acao": "A ação de conjurar: Padrão, ou a que uma Melhoria der (Rápido dá Bônus, Reação dá Reação, Atrasar dá a rodada "
             "inteira, e Carregar soma um turno).",
     "alcance_feitico": "O alcance do feitiço. Em branco, vale o alcance base da Forma na Classe, que aparece na CONTA. Longe e "
@@ -1173,6 +1204,9 @@ NOTAS = {
                  "ferramenta, que declara se o golpe simples usa ela. No Fundamento, nada.",
     "grupos": "Na rota de arma, três das treze categorias, diferentes entre si. A CD e a conjuração de cada Kata usam o atributo "
               "da arma dela. A Lâmina Longa acerta com Força ou Destreza, e a ficha usa o maior.",
+    "voto_iniciante": "Domínio Simples (R68): Refino 5, ou Refino 4 com o voto do iniciante. Com o voto, o Domínio Simples "
+                      "fica fixo no ponto de ativação e termina se os seus dois pés saírem dele; ao chegar a Refino 5 "
+                      "você pode abandonar o voto. Marque a caixinha se o personagem fez o voto: o aviso de Refino some.",
     "estimulo": "A Bênção de graça da Restrição Celestial sem energia: escolha uma perícia e um Teste de Resistência na criação. "
                 "Cada uso dá vantagem numa rolagem de um dos dois; 1 por cena, 2 com a Lapidação em 10.",
     "conjuracao": "d20 + o atributo da técnica + maestria. Vem da FICHA.",
@@ -1321,7 +1355,9 @@ def _carta_de_feitico(f, tr, r0, c0, i, lib, com_nota):
     f.add("dano", c, r0 + F_N1, c, r0 + F_N1, v("pe"))
     f.add("cel", d, r0 + F_N1, e, r0 + F_N1, v("resolve"))
     assert f.add("cel", a, r0 + F_N2, a, r0 + F_N2, "Rodada inteira" if lib else ACOES_DO_FEITICO[0], nota("acao")) == cel["acao"]
-    assert f.add("cel", b, r0 + F_N2, e, r0 + F_N2, None, nota("alcance_feitico")) == cel["alcance"]
+    # 28/11/2026 (1.2): o alcance fica em duas colunas, e a função (Dano, Cura, PV temporário) ocupa as outras duas
+    assert f.add("cel", b, r0 + F_N2, c, r0 + F_N2, None, nota("alcance_feitico")) == cel["alcance"]
+    assert f.add("cel", d, r0 + F_N2, e, r0 + F_N2, None, nota("funcao")) == cel["funcao"]
     ajuda_melhorias = nota("melhorias")
     if ajuda_melhorias and not lib:
         from r53.textos_revisados import REACAO
@@ -1352,6 +1388,7 @@ def _carta_de_feitico(f, tr, r0, c0, i, lib, com_nota):
     # troca a marca ESCADA_ALCANCE pela faixa dela
     f.menu(cel["acao"], '"' + ",".join(ACOES_DO_FEITICO) + '"')
     f.menu(cel["alcance"], ESCADA_ALCANCE)
+    f.menu(cel["funcao"], '"' + ",".join(FUNCOES) + '"')
     for k in range(N_MEL):
         f.menu(cel["preco"][k], '"' + ",".join(PESOS_MELHORIA) + '"')
     for k in range(N_RES):
@@ -1715,6 +1752,10 @@ def aba(layout, tr):
     assert G["apt_canalizar"] == f.caixa(*cx[3], t, f'=UPPER({ROT("graça 2")})',
                                  f'="+"&IF({REF}>=9,4,IF({REF}>=6,3,IF({REF}>=3,2,1)))&IF({REF}>=10,"d6","d4")&" em arma ou desarmado"', "val", NOTAS["apt_canalizar"])
     assert G["apt_reacao"] == f.caixa(*cx[4], t, f'=UPPER({ROT("reação")})', f'="RD "&FLOOR(1.5*{REF},1)&" por 2 PE"', "val", NOTAS["apt_reacao"])
+    # 28/11/2026 (1.5): o voto do iniciante (R68, Domínio Simples). Marcado, a aptidão vale com Refino 4.
+    f.add("rot", "D", G["estimulo"] - 1, "S", G["estimulo"] - 1,
+          "DOMÍNIO SIMPLES COM O VOTO DO INICIANTE · fixo no ponto de ativação; vale com Refino 4", NOTAS["voto_iniciante"])
+    assert f.add("cel", "T", G["estimulo"] - 1, "T", G["estimulo"] - 1, False) == G["voto_iniciante"]
     # a linha do Estímulo Muscular: a perícia e o Teste de Resistência escolhidos na criação, e os usos
     t = G["estimulo"]
     sem_en = lambda txt: f'=IF({ROTA}=4,"{txt}","—")'
