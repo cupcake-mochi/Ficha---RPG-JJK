@@ -18,7 +18,7 @@ var CONTRATO_ENTIDADES_ = [
       [8177,2,"=IF(ISBLANK('CONFIGURAÇÃO'!$IA$240),\"\",'CONFIGURAÇÃO'!$IA$240&\"\")",0],[8177,3,"=\"'CONFIGURAÇÃO'!IA240\"",0],[8177,4,"configuração",0],[8179,1,"custom.talento_entidade.18.efeito",0],[8179,2,"=IF(ISBLANK('CONFIGURAÇÃO'!$HX$252),\"\",'CONFIGURAÇÃO'!$HX$252&\"\")",0],[8179,3,"=\"'CONFIGURAÇÃO'!HX252\"",0],[8179,4,"configuração",0],[8180,1,"custom.talento_entidade.19.nome",0],[8180,2,"=IF(ISBLANK('CONFIGURAÇÃO'!$HP$265),\"\",'CONFIGURAÇÃO'!$HP$265&\"\")",0],[8180,3,"=\"'CONFIGURAÇÃO'!HP265\"",0],[8180,4,"configuração",0],[8183,1,"custom.talento_entidade.19.categoria",0],[8183,2,"=IF(ISBLANK('CONFIGURAÇÃO'!$HS$268),\"\",'CONFIGURAÇÃO'!$HS$268&\"\")",0],[8183,3,"=\"'CONFIGURAÇÃO'!HS268\"",0],[8183,4,"configuração",0],[8185,1,"custom.talento_entidade.19.efeito",0],[8185,2,"=IF(ISBLANK('CONFIGURAÇÃO'!$HP$280),\"\",'CONFIGURAÇÃO'!$HP$280&\"\")",0],[8185,3,"=\"'CONFIGURAÇÃO'!HP280\"",0],[8185,4,"configuração",0],[8186,1,"custom.talento_entidade.20.nome",0],[8186,2,"=IF(ISBLANK('CONFIGURAÇÃO'!$HX$265),\"\",'CONFIGURAÇÃO'!$HX$265&\"\")",0],[8186,3,"=\"'CONFIGURAÇÃO'!HX265\"",0],[8186,4,"configuração",0],[8189,1,"custom.talento_entidade.20.categoria",0],[8189,2,"=IF(ISBLANK('CONFIGURAÇÃO'!$IA$268),\"\",'CONFIGURAÇÃO'!$IA$268&\"\")",0],[8189,3,"=\"'CONFIGURAÇÃO'!IA268\"",0],[8189,4,"configuração",0],[8191,1,"custom.talento_entidade.20.efeito",0],[8191,2,"=IF(ISBLANK('CONFIGURAÇÃO'!$HX$280),\"\",'CONFIGURAÇÃO'!$HX$280&\"\")",0],[8191,3,"=\"'CONFIGURAÇÃO'!HX280\"",0],[8191,4,"configuração",0]
     ],
     "notas":[],
-    "geracao":"faed6993fb22d030",
+    "geracao":"2a9ebb6a155aa579",
     "arquivo":"EntidadesAnalise.gs"
   }
 ];

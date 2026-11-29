@@ -27,7 +27,7 @@ var CONTRATO_PERSONAGEM_ = [
       [7988,1,"aviso.personagem.talento.9",0],[7988,2,"='DADOS_AM'!$LO10&\"\"",0],[7988,3,"=\"'DADOS_AM'!LO10\"",0],[7988,4,"aviso",0],[7989,1,"aviso.personagem.talento.10",0],[7989,2,"='DADOS_AM'!$LO11&\"\"",0],[7989,3,"=\"'DADOS_AM'!LO11\"",0],[7989,4,"aviso",0],[7990,1,"aviso.personagem.talento.11",0],[7990,2,"='DADOS_AM'!$LO12&\"\"",0],[7990,3,"=\"'DADOS_AM'!LO12\"",0],[7990,4,"aviso",0],[7991,1,"aviso.personagem.talento.12",0],[7991,2,"='DADOS_AM'!$LO13&\"\"",0],[7991,3,"=\"'DADOS_AM'!LO13\"",0],[7991,4,"aviso",0]
     ],
     "notas":[],
-    "geracao":"faed6993fb22d030",
+    "geracao":"2a9ebb6a155aa579",
     "arquivo":"PersonagemAnalise.gs"
   }
 ];
