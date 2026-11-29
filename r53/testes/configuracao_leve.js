@@ -5,7 +5,8 @@
 //  - nenhuma fórmula ou menu, em aba nenhuma, lendo essas seções;
 //  - o catálogo por dono (DADOS_MELHORIAS, colunas 40 a 63) fora, e as linhas custom de Formas em branco;
 //  - as entidades em lista simples: sem BASE DO LIVRO nem MESTRE VIU, e só o aviso do nome repetido (1.7, 28/11); a DADOS_ENTIDADES lê só os campos que ficam;
-//  - as chaves da ANALISE dessas seções no mesmo lugar, em branco.
+//  - a ANALISE enxuta (1.1, 28/11): as chaves dessas seções saem, a linha fica vazia no mesmo lugar, e a marca
+//    formato.enxuta = Sim vai na primeira delas.
 // Uso: node r53/testes/configuracao_leve.js (da raiz do repositório).
 const vm = require('vm'), fs = require('fs'), assert = require('assert');
 let checks = 0;
@@ -92,7 +93,7 @@ const menus = n => (cfg.dv || []).filter(d => naFaixa(inicioDv(d), n)).length;
 eq(menus(12), cap.tipo_entidade * 3, 'tipo de entidade: menus de vida, talismã e reserva');
 eq(menus(13), cap.talento_entidade, 'talento de entidade: só o menu da categoria');
 
-// 6. ANALISE: as chaves no mesmo lugar, em branco.
+// 6. ANALISE enxuta: as chaves dessas seções saem (a linha fica vazia), e as que ficam leem a CONFIGURAÇÃO.
 // As linhas das entidades moram num complemento à parte (CONTRATO_ENTIDADES_, no EntidadesAnalise.gs): junta todos.
 const anVals = [...aba('ANALISE').vals];
 for (const k of Object.getOwnPropertyNames(ctx)) {
@@ -101,13 +102,15 @@ for (const k of Object.getOwnPropertyNames(ctx)) {
 }
 const an = { vals: anVals }, valor = new Map(an.vals.filter(v => v[1] === 2).map(v => [v[0], v[2]]));
 const chaves = an.vals.filter(v => v[1] === 1 && typeof v[2] === 'string').map(v => [v[0], v[2]]);
-const vazia = r => { const v = valor.get(r); return v === undefined || v === null || v === ''; };
 const brancas = /^(custom\.(melhoria|restricao|forma)\.|aviso\.custom\.(melhoria|restricao|forma|tipo_entidade|talento_entidade)\.|custom\.tipo_entidade\.\d+\.(base|mestre_viu|definicao)$|custom\.talento_entidade\.\d+\.(base|mestre_viu|requisitos)$)/;
 const alvo = chaves.filter(([, k]) => brancas.test(k));
-ok(alvo.length > 500, 'poucas chaves das seções que saíram: ' + alvo.length);
-eq(alvo.filter(([r]) => !vazia(r)).map(([, k]) => k), [], 'chave da ANALISE que devia estar em branco');
+eq(alvo.map(([, k]) => k), [], 'chave da ANALISE que a ficha enxuta devia tirar');
+const marca = chaves.filter(([, k]) => k === 'formato.enxuta');
+// o mesmo pedaço da ANALISE aparece em mais de um nome do Codigo: conta por linha
+eq([...new Set(marca.map(([r]) => r))].length, 1, 'a marca formato.enxuta');
+eq(valor.get(marca[0][0]), 'Sim', 'o valor da marca formato.enxuta');
 for (const k of ['custom.melhoria.30.nome', 'custom.restricao.30.nome', 'custom.forma.10.nome', 'aviso.custom.tipo_entidade.' + cap.tipo_entidade])
-  ok(chaves.some(([, x]) => x === k), 'a chave sumiu (devia ficar, em branco): ' + k);
+  ok(!chaves.some(([, x]) => x === k), 'a chave ficou (a ficha enxuta tira): ' + k);
 for (const k of ['custom.tipo_entidade.1.nome', 'custom.tipo_entidade.1.vida', 'custom.tipo_entidade.1.efeito',
   'custom.talento_entidade.1.nome', 'custom.talento_entidade.1.categoria', 'custom.talento_entidade.1.efeito']) {
   const r = chaves.find(([, x]) => x === k);

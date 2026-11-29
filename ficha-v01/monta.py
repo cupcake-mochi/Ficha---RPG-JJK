@@ -426,6 +426,11 @@ import pratica_cotidiana
 _PRATICA = pratica_cotidiana.aplica(LAYOUT, _R53, _AN)
 import conjuracao_integridade
 _CONJURACAO = conjuracao_integridade.aplica(LAYOUT, _R53)
+# 28/11/2026 (1.1 do pente final): a ANALISE enxuta. As linhas que a versão rápida manda sempre em branco ficam vazias
+# no mesmo lugar, e a primeira ganha a marca formato.enxuta. Vem depois de tudo que escreve na ANALISE. Ver analise_enxuta.py
+import analise_enxuta
+_ENXUTA = analise_enxuta.aplica(LAYOUT)
+print(f"a ANALISE enxuta: {_ENXUTA['vazias']} linha(s) vazias, a marca na linha {_ENXUTA['marca']}")
 if '--plano-conjuracao' in sys.argv:
     _destino = sys.argv[sys.argv.index('--plano-conjuracao')+1]
     with open(_destino, 'w', encoding='utf-8') as _f:

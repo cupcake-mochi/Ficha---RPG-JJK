@@ -32,7 +32,9 @@ const leve = transformarModulo(fontes + '\nreturn {construir: construir, continu
 // 26/11/2026 (etapa 4): o editor R53 ficou vazio, e as tabelas dele deixaram de ser grandes o bastante pro corte (sobram 11)
 // Depois, na mesma etapa, a MONTAGENS, a DADOS_R53 e a DADOS_R53_CATALOGO saíram da ficha, com as três tabelas de aba e os
 // três fragmentos de valores delas: sobram 5
-ok(leve.cortados.length >= 5 && leve.travas === 3, 'corte: ' + leve.cortados.length + ' tabelas, ' + leve.travas + ' travas');
+// 28/11/2026 (1.1, a ANALISE enxuta): as chaves r53.* em branco saíram, e o R53Analise2 e o R53Analise3 deixaram de
+// existir (o R53Analise1 caiu de 398 KB pra 2 KB). Sobram 3: ABAS_DA_ANALISE, FONTES_DA_ANALISE_ e VALORES_R53_ANALISE_1_
+ok(leve.cortados.length >= 3 && leve.travas === 3, 'corte: ' + leve.cortados.length + ' tabelas, ' + leve.travas + ' travas');
 const box = { console: { log() {} } }; vm.createContext(box);
 const mod = vm.runInContext('(function(){' + leve.code + '\n})', box)();
 const nomes = mod.abas().map(a => a.nome);
