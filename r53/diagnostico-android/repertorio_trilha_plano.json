@@ -39,7 +39,7 @@
     "r": 17,
     "c": 106,
     "antes": null,
-    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF($DB$4=\"Invocação Principal\",IF($DB$2>=2,INT($FO2>=8)+INT($FO2>=16)+INT($FO2>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
+    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"Ficha 1\"),IF($DB$2>=2,INT($FO2>=8)+INT($FO2>=16)+INT($FO2>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
   },
   {
     "aba": "DADOS_INVOC",
@@ -53,7 +53,7 @@
     "r": 17,
     "c": 108,
     "antes": null,
-    "depois": "=IF($DC17=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC17>$DB17,\"Escolhas extras excedidas: \"&$DC17&\"/\"&$DB17,\"\"))))"
+    "depois": "=IF($DC17=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"\"),\"Escolha a Invocação Principal em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Invocação Principal\",NOT('INVOCAÇÕES'!$D$42=\"\"),NOT('INVOCAÇÕES'!$D$42=\"Ficha 1\")),\"Só a Invocação Principal recebe as escolhas extras\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC17>$DB17,\"Escolhas extras excedidas: \"&$DC17&\"/\"&$DB17,\"\"))))"
   },
   {
     "aba": "INVOCAÇÕES",
@@ -74,7 +74,7 @@
     "r": 18,
     "c": 106,
     "antes": null,
-    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF($DB$4=\"Invocação Principal\",IF($DB$2>=2,INT($FO3>=8)+INT($FO3>=16)+INT($FO3>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
+    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"Ficha 2\"),IF($DB$2>=2,INT($FO3>=8)+INT($FO3>=16)+INT($FO3>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
   },
   {
     "aba": "DADOS_INVOC",
@@ -88,7 +88,7 @@
     "r": 18,
     "c": 108,
     "antes": null,
-    "depois": "=IF($DC18=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC18>$DB18,\"Escolhas extras excedidas: \"&$DC18&\"/\"&$DB18,\"\"))))"
+    "depois": "=IF($DC18=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"\"),\"Escolha a Invocação Principal em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Invocação Principal\",NOT('INVOCAÇÕES'!$D$42=\"\"),NOT('INVOCAÇÕES'!$D$42=\"Ficha 2\")),\"Só a Invocação Principal recebe as escolhas extras\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC18>$DB18,\"Escolhas extras excedidas: \"&$DC18&\"/\"&$DB18,\"\"))))"
   },
   {
     "aba": "INVOCAÇÕES",
@@ -109,7 +109,7 @@
     "r": 19,
     "c": 106,
     "antes": null,
-    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF($DB$4=\"Invocação Principal\",IF($DB$2>=2,INT($FO4>=8)+INT($FO4>=16)+INT($FO4>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
+    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"Ficha 3\"),IF($DB$2>=2,INT($FO4>=8)+INT($FO4>=16)+INT($FO4>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
   },
   {
     "aba": "DADOS_INVOC",
@@ -123,7 +123,7 @@
     "r": 19,
     "c": 108,
     "antes": null,
-    "depois": "=IF($DC19=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC19>$DB19,\"Escolhas extras excedidas: \"&$DC19&\"/\"&$DB19,\"\"))))"
+    "depois": "=IF($DC19=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"\"),\"Escolha a Invocação Principal em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Invocação Principal\",NOT('INVOCAÇÕES'!$D$42=\"\"),NOT('INVOCAÇÕES'!$D$42=\"Ficha 3\")),\"Só a Invocação Principal recebe as escolhas extras\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC19>$DB19,\"Escolhas extras excedidas: \"&$DC19&\"/\"&$DB19,\"\"))))"
   },
   {
     "aba": "INVOCAÇÕES",
@@ -144,7 +144,7 @@
     "r": 20,
     "c": 106,
     "antes": null,
-    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF($DB$4=\"Invocação Principal\",IF($DB$2>=2,INT($FO5>=8)+INT($FO5>=16)+INT($FO5>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
+    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"Ficha 4\"),IF($DB$2>=2,INT($FO5>=8)+INT($FO5>=16)+INT($FO5>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
   },
   {
     "aba": "DADOS_INVOC",
@@ -158,7 +158,7 @@
     "r": 20,
     "c": 108,
     "antes": null,
-    "depois": "=IF($DC20=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC20>$DB20,\"Escolhas extras excedidas: \"&$DC20&\"/\"&$DB20,\"\"))))"
+    "depois": "=IF($DC20=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"\"),\"Escolha a Invocação Principal em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Invocação Principal\",NOT('INVOCAÇÕES'!$D$42=\"\"),NOT('INVOCAÇÕES'!$D$42=\"Ficha 4\")),\"Só a Invocação Principal recebe as escolhas extras\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC20>$DB20,\"Escolhas extras excedidas: \"&$DC20&\"/\"&$DB20,\"\"))))"
   },
   {
     "aba": "INVOCAÇÕES",
@@ -179,7 +179,7 @@
     "r": 21,
     "c": 106,
     "antes": null,
-    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF($DB$4=\"Invocação Principal\",IF($DB$2>=2,INT($FO6>=8)+INT($FO6>=16)+INT($FO6>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
+    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"Ficha 5\"),IF($DB$2>=2,INT($FO6>=8)+INT($FO6>=16)+INT($FO6>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
   },
   {
     "aba": "DADOS_INVOC",
@@ -193,7 +193,7 @@
     "r": 21,
     "c": 108,
     "antes": null,
-    "depois": "=IF($DC21=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC21>$DB21,\"Escolhas extras excedidas: \"&$DC21&\"/\"&$DB21,\"\"))))"
+    "depois": "=IF($DC21=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"\"),\"Escolha a Invocação Principal em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Invocação Principal\",NOT('INVOCAÇÕES'!$D$42=\"\"),NOT('INVOCAÇÕES'!$D$42=\"Ficha 5\")),\"Só a Invocação Principal recebe as escolhas extras\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC21>$DB21,\"Escolhas extras excedidas: \"&$DC21&\"/\"&$DB21,\"\"))))"
   },
   {
     "aba": "INVOCAÇÕES",
@@ -214,7 +214,7 @@
     "r": 22,
     "c": 106,
     "antes": null,
-    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF($DB$4=\"Invocação Principal\",IF($DB$2>=2,INT($FO7>=8)+INT($FO7>=16)+INT($FO7>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
+    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"Ficha 6\"),IF($DB$2>=2,INT($FO7>=8)+INT($FO7>=16)+INT($FO7>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
   },
   {
     "aba": "DADOS_INVOC",
@@ -228,7 +228,7 @@
     "r": 22,
     "c": 108,
     "antes": null,
-    "depois": "=IF($DC22=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC22>$DB22,\"Escolhas extras excedidas: \"&$DC22&\"/\"&$DB22,\"\"))))"
+    "depois": "=IF($DC22=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"\"),\"Escolha a Invocação Principal em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Invocação Principal\",NOT('INVOCAÇÕES'!$D$42=\"\"),NOT('INVOCAÇÕES'!$D$42=\"Ficha 6\")),\"Só a Invocação Principal recebe as escolhas extras\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC22>$DB22,\"Escolhas extras excedidas: \"&$DC22&\"/\"&$DB22,\"\"))))"
   },
   {
     "aba": "INVOCAÇÕES",
@@ -249,7 +249,7 @@
     "r": 23,
     "c": 106,
     "antes": null,
-    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF($DB$4=\"Invocação Principal\",IF($DB$2>=2,INT($FO8>=8)+INT($FO8>=16)+INT($FO8>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
+    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"Ficha 7\"),IF($DB$2>=2,INT($FO8>=8)+INT($FO8>=16)+INT($FO8>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
   },
   {
     "aba": "DADOS_INVOC",
@@ -263,7 +263,7 @@
     "r": 23,
     "c": 108,
     "antes": null,
-    "depois": "=IF($DC23=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC23>$DB23,\"Escolhas extras excedidas: \"&$DC23&\"/\"&$DB23,\"\"))))"
+    "depois": "=IF($DC23=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"\"),\"Escolha a Invocação Principal em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Invocação Principal\",NOT('INVOCAÇÕES'!$D$42=\"\"),NOT('INVOCAÇÕES'!$D$42=\"Ficha 7\")),\"Só a Invocação Principal recebe as escolhas extras\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC23>$DB23,\"Escolhas extras excedidas: \"&$DC23&\"/\"&$DB23,\"\"))))"
   },
   {
     "aba": "INVOCAÇÕES",
@@ -284,7 +284,7 @@
     "r": 24,
     "c": 106,
     "antes": null,
-    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF($DB$4=\"Invocação Principal\",IF($DB$2>=2,INT($FO9>=8)+INT($FO9>=16)+INT($FO9>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
+    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"Ficha 8\"),IF($DB$2>=2,INT($FO9>=8)+INT($FO9>=16)+INT($FO9>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
   },
   {
     "aba": "DADOS_INVOC",
@@ -298,7 +298,7 @@
     "r": 24,
     "c": 108,
     "antes": null,
-    "depois": "=IF($DC24=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC24>$DB24,\"Escolhas extras excedidas: \"&$DC24&\"/\"&$DB24,\"\"))))"
+    "depois": "=IF($DC24=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"\"),\"Escolha a Invocação Principal em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Invocação Principal\",NOT('INVOCAÇÕES'!$D$42=\"\"),NOT('INVOCAÇÕES'!$D$42=\"Ficha 8\")),\"Só a Invocação Principal recebe as escolhas extras\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC24>$DB24,\"Escolhas extras excedidas: \"&$DC24&\"/\"&$DB24,\"\"))))"
   },
   {
     "aba": "INVOCAÇÕES",
@@ -319,7 +319,7 @@
     "r": 25,
     "c": 106,
     "antes": null,
-    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF($DB$4=\"Invocação Principal\",IF($DB$2>=2,INT($FO10>=8)+INT($FO10>=16)+INT($FO10>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
+    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"Ficha 9\"),IF($DB$2>=2,INT($FO10>=8)+INT($FO10>=16)+INT($FO10>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
   },
   {
     "aba": "DADOS_INVOC",
@@ -333,7 +333,7 @@
     "r": 25,
     "c": 108,
     "antes": null,
-    "depois": "=IF($DC25=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC25>$DB25,\"Escolhas extras excedidas: \"&$DC25&\"/\"&$DB25,\"\"))))"
+    "depois": "=IF($DC25=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"\"),\"Escolha a Invocação Principal em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Invocação Principal\",NOT('INVOCAÇÕES'!$D$42=\"\"),NOT('INVOCAÇÕES'!$D$42=\"Ficha 9\")),\"Só a Invocação Principal recebe as escolhas extras\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC25>$DB25,\"Escolhas extras excedidas: \"&$DC25&\"/\"&$DB25,\"\"))))"
   },
   {
     "aba": "INVOCAÇÕES",
@@ -354,7 +354,7 @@
     "r": 26,
     "c": 106,
     "antes": null,
-    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF($DB$4=\"Invocação Principal\",IF($DB$2>=2,INT($FO11>=8)+INT($FO11>=16)+INT($FO11>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
+    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"Ficha 10\"),IF($DB$2>=2,INT($FO11>=8)+INT($FO11>=16)+INT($FO11>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
   },
   {
     "aba": "DADOS_INVOC",
@@ -368,7 +368,7 @@
     "r": 26,
     "c": 108,
     "antes": null,
-    "depois": "=IF($DC26=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC26>$DB26,\"Escolhas extras excedidas: \"&$DC26&\"/\"&$DB26,\"\"))))"
+    "depois": "=IF($DC26=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"\"),\"Escolha a Invocação Principal em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Invocação Principal\",NOT('INVOCAÇÕES'!$D$42=\"\"),NOT('INVOCAÇÕES'!$D$42=\"Ficha 10\")),\"Só a Invocação Principal recebe as escolhas extras\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC26>$DB26,\"Escolhas extras excedidas: \"&$DC26&\"/\"&$DB26,\"\"))))"
   },
   {
     "aba": "INVOCAÇÕES",
@@ -389,7 +389,7 @@
     "r": 27,
     "c": 106,
     "antes": null,
-    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF($DB$4=\"Invocação Principal\",IF($DB$2>=2,INT($FO12>=8)+INT($FO12>=16)+INT($FO12>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
+    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"Ficha 11\"),IF($DB$2>=2,INT($FO12>=8)+INT($FO12>=16)+INT($FO12>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
   },
   {
     "aba": "DADOS_INVOC",
@@ -403,7 +403,7 @@
     "r": 27,
     "c": 108,
     "antes": null,
-    "depois": "=IF($DC27=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC27>$DB27,\"Escolhas extras excedidas: \"&$DC27&\"/\"&$DB27,\"\"))))"
+    "depois": "=IF($DC27=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"\"),\"Escolha a Invocação Principal em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Invocação Principal\",NOT('INVOCAÇÕES'!$D$42=\"\"),NOT('INVOCAÇÕES'!$D$42=\"Ficha 11\")),\"Só a Invocação Principal recebe as escolhas extras\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC27>$DB27,\"Escolhas extras excedidas: \"&$DC27&\"/\"&$DB27,\"\"))))"
   },
   {
     "aba": "INVOCAÇÕES",
@@ -424,7 +424,7 @@
     "r": 28,
     "c": 106,
     "antes": null,
-    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF($DB$4=\"Invocação Principal\",IF($DB$2>=2,INT($FO13>=8)+INT($FO13>=16)+INT($FO13>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
+    "depois": "=LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),IF(FICHA!$D$11=\"Evocador\",IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"Ficha 12\"),IF($DB$2>=2,INT($FO13>=8)+INT($FO13>=16)+INT($FO13>=24),0),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))),INT(atributo/2),0)),0))"
   },
   {
     "aba": "DADOS_INVOC",
@@ -438,7 +438,7 @@
     "r": 28,
     "c": 108,
     "antes": null,
-    "depois": "=IF($DC28=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC28>$DB28,\"Escolhas extras excedidas: \"&$DC28&\"/\"&$DB28,\"\"))))"
+    "depois": "=IF($DC28=0,\"\",LET(atributo,IF('INVOCAÇÕES'!$D$35=\"Essência\",IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1)),TEXTJOIN(\" · \",TRUE,IF(FICHA!$D$11=\"Evocador\",\"\",\"Repertório extra exige Evocador\"),IF(OR($DB$4=\"Invocação Principal\",$DB$4=\"Múltiplas Invocações\"),\"\",\"Trilha sem escolhas extras\"),IF(AND($DB$4=\"Invocação Principal\",$DB$2<2),\"Trilha exige nível 2 do invocador\",\"\"),IF(AND($DB$4=\"Invocação Principal\",'INVOCAÇÕES'!$D$42=\"\"),\"Escolha a Invocação Principal em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Invocação Principal\",NOT('INVOCAÇÕES'!$D$42=\"\"),NOT('INVOCAÇÕES'!$D$42=\"Ficha 12\")),\"Só a Invocação Principal recebe as escolhas extras\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2<27),\"Repertório do Conjunto: nível mínimo 27 do invocador\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\")=FALSE),\"Escolha Essência ou Inteligência em O CONJUNTO\",\"\"),IF(AND($DB$4=\"Múltiplas Invocações\",$DB$2>=27,OR('INVOCAÇÕES'!$D$35=\"Essência\",'INVOCAÇÕES'!$D$35=\"Inteligência\"),AND(atributo>=0,atributo=INT(atributo))=FALSE),\"Atributo permanente inválido\",\"\"),IF($DC28>$DB28,\"Escolhas extras excedidas: \"&$DC28&\"/\"&$DB28,\"\"))))"
   },
   {
     "aba": "INVOCAÇÕES",

@@ -462,6 +462,7 @@ for _sufixo, _dados in (('plano', _EXPANSAO_DOMADA), ('notas', _EXPANSAO_NOTAS),
         _f.write('\n')
 import repertorio_trilha
 _REPERTORIO_PLANO, _REPERTORIO_NOTAS, _REPERTORIO_UI = repertorio_trilha.aplica(LAYOUT, _R53)
+repertorio_trilha.principal(LAYOUT)   # 28/11/2026 (1.6): o menu da Invocação Principal, fora do plano das oficiais
 for _sufixo, _dados in (('plano', _REPERTORIO_PLANO), ('notas', _REPERTORIO_NOTAS), ('ui', _REPERTORIO_UI),
                         ('suporte', repertorio_trilha.suporte(LAYOUT, _R53))):
     with open(os.path.join(AQUI, '..', 'r53', 'diagnostico-android', 'repertorio_trilha_'+_sufixo+'.json'), 'w', encoding='utf-8') as _f:
