@@ -33,7 +33,7 @@ var ABAS_DA_CRIACAO = [
     "paleta_fixa":true,
     "caixas":[],
     "depois":"GLOSSÁRIO",
-    "geracao":"0374dbdb274c1459",
+    "geracao":"26210ca64ce657d4",
     "arquivo":"Criacao.gs"
   }
 ];
