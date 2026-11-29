@@ -2,8 +2,8 @@
 // O layout e as fórmulas moram no gerador Python, que os dez
 // validadores conferem. Aqui é só o transporte.
 
-var GERACAO_ = "26210ca64ce657d4";
-var COMPLEMENTOS_ESPERADOS_ = {"AnaliseFontes.gs": "FONTES_DA_ANALISE_", "CriacaoAnalise.gs": "CONTRATO_CRIACAO_", "CriacaoPainel.gs": "VALORES_CRIACAO_", "DanosPainel.gs": "VALORES_DANOS_", "EntidadesAnalise.gs": "CONTRATO_ENTIDADES_", "EntidadesPainel.gs": "VALORES_ENTIDADES_", "Origens.gs": "VALORES_DAS_ORIGENS_", "PecasAnalise1.gs": "CONTRATO_PECAS_1_", "PecasPainel.gs": "VALORES_PECAS_", "PersonagemAnalise.gs": "CONTRATO_PERSONAGEM_", "PersonagemFormas1.gs": "VALORES_PERSONAGEM_FORMAS_1_", "PersonagemPainel.gs": "VALORES_PERSONAGEM_PAINEL_", "Pessoal.gs": "VALORES_CUSTOM_", "ProgressaoAnalise.gs": "CONTRATO_PROGRESSAO_", "ProgressaoPainel.gs": "VALORES_PROGRESSAO_", "R53Analise1.gs": "VALORES_R53_ANALISE_1_", "R53Analise2.gs": "VALORES_R53_ANALISE_2_", "R53Analise3.gs": "VALORES_R53_ANALISE_3_", "R53Cartoes1.gs": "VALORES_R53_CARTOES_1_", "R53CartoesEntidade1.gs": "VALORES_R53_CARTOESENTIDADE_1_", "R53CartoesEntidade2.gs": "VALORES_R53_CARTOESENTIDADE_2_"};
+var GERACAO_ = "9cc61e7f7753c3c5";
+var COMPLEMENTOS_ESPERADOS_ = {"AnaliseFontes.gs": "FONTES_DA_ANALISE_", "CriacaoAnalise.gs": "CONTRATO_CRIACAO_", "CriacaoPainel.gs": "VALORES_CRIACAO_", "DanosPainel.gs": "VALORES_DANOS_", "EntidadesAnalise.gs": "CONTRATO_ENTIDADES_", "EntidadesPainel.gs": "VALORES_ENTIDADES_", "Origens.gs": "VALORES_DAS_ORIGENS_", "PecasAnalise1.gs": "CONTRATO_PECAS_1_", "PecasPainel.gs": "VALORES_PECAS_", "PersonagemAnalise.gs": "CONTRATO_PERSONAGEM_", "PersonagemFormas1.gs": "VALORES_PERSONAGEM_FORMAS_1_", "PersonagemPainel.gs": "VALORES_PERSONAGEM_PAINEL_", "Pessoal.gs": "VALORES_CUSTOM_", "ProgressaoAnalise.gs": "CONTRATO_PROGRESSAO_", "ProgressaoPainel.gs": "VALORES_PROGRESSAO_", "R53Analise1.gs": "VALORES_R53_ANALISE_1_", "R53Cartoes1.gs": "VALORES_R53_CARTOES_1_", "R53CartoesEntidade1.gs": "VALORES_R53_CARTOESENTIDADE_1_", "R53CartoesEntidade2.gs": "VALORES_R53_CARTOESENTIDADE_2_"};
 
 var ABAS = [
   {
