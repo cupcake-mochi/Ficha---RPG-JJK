@@ -12,7 +12,12 @@ function dados(deltas=require('./diagnostico-android/classe_zero_plano.json'), t
  // 26/11/2026 (etapa 3 da versão rápida): as duas linhas de Classe 0 da Prática viraram cartão leve (a conta mora na
  // DADOS_AM, e a caixa só aponta para ela). A montagem R53 delas (FICHA AMALDIÇOADA 565 a 567 e DADOS_R53) não volta
  // mais; ficam os textos da seção e a conta das vagas (DADOS_CUSTOM e DADOS_AM)
- const leve=x=>x.aba==='DADOS_R53'||(x.aba==='FICHA AMALDIÇOADA'&&/^[A-Z]+56[5-7]$/.test(x.a1));
+ // 28/11/2026 (pendência da rodada 3): as chaves r53.classe0.6/7 da ANALISE também ficaram de fora. Na versão rápida
+ // elas saem sempre em branco (a enxuta deixa a linha vazia), e a fórmula do plano cita a DADOS_R53, que saiu da ficha:
+ // repostas, viravam #REF!. As zero.6/7 e as da origem continuam sendo repostas
+ const r53Linhas=new Set(p.cells.filter(x=>x.aba==='ANALISE'&&/^A\d+$/.test(x.a1)&&String(x.depois).startsWith('r53.')).map(x=>+x.a1.slice(1)));
+ const leve=x=>x.aba==='DADOS_R53'||(x.aba==='FICHA AMALDIÇOADA'&&/^[A-Z]+56[5-7]$/.test(x.a1))||
+  (x.aba==='ANALISE'&&r53Linhas.has(+x.a1.replace(/^[A-Z]+/,'')));
  const valores = p.cells.filter(x=>x.aba!=='MONTAGENS'&&!leve(x)&&!(x.aba==='FICHA AMALDIÇOADA'&&(input.has(x.a1)||x.depois===null||x.depois===undefined))).map(x=>{
   const m=/^([A-Z]+)(\d+)$/.exec(x.a1),c=[...m[1]].reduce((a,v)=>26*a+v.charCodeAt(0)-64,0);
   const alvo=correcoes.get(JSON.stringify([x.aba,+m[2],c]));

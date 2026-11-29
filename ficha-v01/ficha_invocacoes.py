@@ -825,6 +825,9 @@ def trocas(layout, cor_da_barra=None):
             _se(f'{P("abre")}>{NV}', f'"Este lugar abre no nível "&{P("abre")}'),
             _se(f"{Cc}>{MAXC}", f'"Classe "&{Cc}&": o nível "&{NV}&" libera até a "&{MAXC}'),
             _se(f'{P("x0")}=1', f'"A Forma "&{forma}&" pede "&INDEX({forma_col(1)},{lf})&" aberta"'),
+            # 28/11/2026 (revisão da rodada 3, achado 3): cura e vida temporária exigem Amparo (R68, "Funções e Formas da
+            # entidade"). Na básica o erro de Classe 0 já basta
+            _se(f'AND({Cc}>0,{tp}>0,COUNTIF({FAMS},"Amparo")=0)', f'IF({tp}=1,"A Cura","O PV temporário")&" pede Amparo aberta"'),
             _se(f'AND({Cc}=0,{lf}>0,{da_forma(10)}=0)', f'{forma}&" não existe na Classe 0"'),
             _se(f'AND({Cc}>0,{P("nm")}>{lim})', f'{P("nm")}&" Melhorias: a Classe "&{Cc}&" aceita "&{lim}'),
             _se(f'AND({Cc}=0,{P("nm")}>1)', '"A básica aceita uma Melhoria"'),
@@ -956,7 +959,8 @@ NOTAS = {
     "funcao": "A função da habilidade: Dano, Cura ou PV temporário. Em branco, vale Dano. A Cura paga uma base Média da "
               "Classe; o PV temporário paga Leve, ou Média se a Forma for de Área (coletivo). Guarda, Impulso ou Firmeza "
               "numa Forma de Área também pagam a Média, mesmo no Dano. A básica (Classe 0) não cura nem dá PV "
-              "temporário. A base não tem desconto de Família e a devolução não paga ela.",
+              "temporário. Cura e PV temporário pedem Amparo aberta na ficha. A base não tem desconto de Família e a "
+              "devolução não paga ela.",
     "preco": "O peso da Melhoria: Leve, Média ou Pesada (com · Livre quando ela é de uma Família Livre). A ficha tira o "
              "preço da tabela das invocações pela Classe. O nome da Melhoria é livre.",
     "devolve": "O peso da Restrição: a Leve devolve metade da Classe (para cima), a Média devolve a Classe. A devolução só "

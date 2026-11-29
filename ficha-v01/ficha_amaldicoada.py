@@ -679,6 +679,11 @@ def trocas(layout, CAT=None, TEC=None):
     FAM = D.faixa("fam")
     livre = lambda fam: f"IFERROR(VLOOKUP({fam},{FAM},3,FALSE),0)"
     fechada = lambda fam: f"IFERROR(VLOOKUP({fam},{FAM},4,FALSE),0)"
+    # 28/11/2026 (revisão da rodada 3, achado 3): cura e vida temporária exigem Amparo (R68, "Funções e pontos que
+    # sobram", e a tabela da Técnica Máxima). Neutra ou Livre vale; só a Fechada barra
+    if "Amparo" not in R["familias"]:
+        raise SystemExit("ficha_amaldicoada: a Família Amparo sumiu do catálogo; a conta de cura cita o nome")
+    amparo_fechada = fechada('"Amparo"')
     D.tabela("estado", ["estado de família"], [[LIVRE], [NEUTRA], [FECHADA]])
     # --- os preços por Classe: Leve, Média e Pesada, e as três com o desconto de Família Livre
     D.tabela("classe", ["classe do feitiço", "leve", "média", "pesada", "leve livre", "média livre", "pesada livre", "limite de melhorias"],
@@ -882,7 +887,9 @@ def trocas(layout, CAT=None, TEC=None):
             _se(f'AND({ines}=1,OR({P("nm")}>1,{P("nr")}>0))', '"Inescapável não aceita outra peça"'),
             _se(f'AND({P("liberação")}=1,{Cc}<{R["liberacao"]["classe_minima"]})',
                 f'"Liberação Máxima é de Classe {R["liberacao"]["classe_minima"]} ou mais"'),
-            _se(f'AND({P("liberação")}=1,OR({P("tp")}=1,{P("tp")}=2))', '"Liberação Máxima não serve para cura"'),
+            # o livro só diz "não serve para cura"; o PV temporário também fica de fora (decisão dele, 28/11/2026)
+            _se(f'AND({P("liberação")}=1,OR({P("tp")}=1,{P("tp")}=2))', '"Liberação Máxima não serve para cura nem PV temporário"'),
+            _se(f'AND({tp}>0,{amparo_fechada}=1)', f'"Família Fechada: "&IF({tp}=1,"a Cura","o PV temporário")&" pede Amparo"'),
             _se(f'AND({P("liberação")}=1,{ines}=1)', '"Inescapável não entra numa Liberação Máxima"'),
         ]
         conta_txt = lambda x: f'IF({x}="",0,(LEN({x})-LEN(SUBSTITUTE({x}," · ","")))/3+1)'
@@ -1176,7 +1183,8 @@ NOTAS = {
     "funcao": "A função do feitiço: Dano, Cura ou PV temporário. Em branco, vale Dano. A Cura paga uma base Média da "
               "Classe; o PV temporário paga Leve, ou Média se a Forma for de Área (coletivo). Guarda, Impulso ou Firmeza "
               "numa Forma de Área também pagam a Média, mesmo no Dano. A base não tem desconto de Família e a devolução "
-              "não paga ela. A Liberação Máxima não serve para cura.",
+              "não paga ela. Cura e PV temporário pedem Amparo (Fechada dá erro). A Liberação Máxima não serve para cura "
+              "nem PV temporário.",
     "acao": "A ação de conjurar: Padrão, ou a que uma Melhoria der (Rápido dá Bônus, Reação dá Reação, Atrasar dá a rodada "
             "inteira, e Carregar soma um turno).",
     "alcance_feitico": "O alcance do feitiço. Em branco, vale o alcance base da Forma na Classe, que aparece na CONTA. Longe e "
@@ -1240,7 +1248,8 @@ NOTAS = {
     "tm_dano": "Dados-base pela faixa de nível. A Forma e a base da função saem deles; nenhum ponto compra mais dados.",
     "tm_funcao": ("Marque uma função só: dano, cura, PV temporários ou SEM DANO. A Forma sai dos dados-base no preço da "
                   "maior Classe; a Cura (e o PV temporário em área) tira mais uma Classe, e o PV temporário individual, meia. "
-                  "O que sobra é o valor: d8 de dano ou de cura, ou 3 PV temporários por dado. SEM DANO: o efeito vai em COMO É."),
+                  "O que sobra é o valor: d8 de dano ou de cura, ou 3 PV temporários por dado. Cura e PV temporários pedem "
+                  "Amparo (Fechada dá erro na MONTAGEM). SEM DANO: o efeito vai em COMO É."),
     "tm_pe": "{pe} × a sua maior Classe.",
     "tm_montagem": ("Os pontos de montagem pagam só as Melhorias, nos preços da sua maior Classe; a Forma e a base da função "
                     "saem dos dados-base. O que sobrar se perde. Ficha salva antes da R67 foi recalculada pela regra nova, "
@@ -1646,6 +1655,9 @@ def aba(layout, tr):
     resto = f'MAX(0,{dados_tm}-{preco(peso)}-{base})'
     toca = "+".join(f'IF({_A(m, AM)}="Toca a Alma",1,0)' for m in tr["tm_mel"])
     funcoes = f'IF({fd}=TRUE,1,0)+IF({fc}=TRUE,1,0)+IF({fv}=TRUE,1,0)+IF({fs}=TRUE,1,0)'
+    # 28/11/2026: a cura e a vida temporária da Máxima exigem Amparo (R68, tabela "Dano, cura ou vida temporária")
+    amparo_fechada = f'IFERROR(VLOOKUP("Amparo",{D.faixa("fam", aba=DA)},4,FALSE),0)'
+    sem_amparo = f'AND(OR({fc}=TRUE,{fv}=TRUE),{amparo_fechada}=1)'
     for col, rot, cx, nota_k in (("L", "DANO", fd, "tm_dano"), ("M", "CURA", fc, "tm_funcao"), ("N", "PV TEMP.", fv, "tm_funcao")):
         f.add("rot", col, t, col, t, rot, NOTAS[nota_k])
         assert f.add("cel", col, t + 1, col, t + 1, False) == G["tm_f_" + {"L": "dano", "M": "cura", "N": "vt"}[col]]
@@ -1655,8 +1667,8 @@ def aba(layout, tr):
     assert f.add("num", "N", t + 2, "N", t + 2, f'=IF({dados_tm}=0,"",IF({fv}<>TRUE,"—",3*{resto}&" PV"))') == G["tm_vt"]
     assert f.caixa("P", "Q", t, "PE", f'=IF({dados_tm}=0,"—",{tm["pe_por_classe"]}*{MAXC})', "num",
                    NOTAS["tm_pe"].format(pe=tm["pe_por_classe"])) == G["tm_pe"]
-    assert f.caixa("R", "S", t, "MONTAGEM", f'=IF({dados_tm}=0,"—",IF(OR({gasto_tm}>{mont_tm},{fech_tm}>0,({funcoes})<>1),"{T_ERRO} ","")&{gasto_tm}&" de "&{mont_tm}'
-                   f'&IF({fech_tm}>0," · Família Fechada","")&IF(({funcoes})<>1," · marque uma função",""))', "num", NOTAS["tm_montagem"]) == G["tm_montagem"]
+    assert f.caixa("R", "S", t, "MONTAGEM", f'=IF({dados_tm}=0,"—",IF(OR({gasto_tm}>{mont_tm},{fech_tm}>0,({funcoes})<>1,{sem_amparo}),"{T_ERRO} ","")&{gasto_tm}&" de "&{mont_tm}'
+                   f'&IF({fech_tm}>0," · Família Fechada","")&IF({sem_amparo}," · pede Amparo","")&IF(({funcoes})<>1," · marque uma função",""))', "num", NOTAS["tm_montagem"]) == G["tm_montagem"]
     f.add("rot", "T", t, "T", t, "SEM DANO", NOTAS["tm_funcao"])
     assert f.add("cel", "T", t + 1, "T", t + 1, False) == G["tm_f_semdano"]
     assert f.add("num", "T", t + 2, "T", t + 2, f'=IF({fs}=TRUE,"Efeito em COMO É","")') == G["tm_semdano"]

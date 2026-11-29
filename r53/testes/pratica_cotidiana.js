@@ -126,6 +126,12 @@ for(const ev of [[251,1,252,3],[252,1,253,183],[41,181,45,183],[41,182],[2,160,3
 // Etapa 4: a DADOS_R53 inteira saiu (conferido acima)
 const addr=rt.dados().find(x=>x[0]==='ANALISE'&&x[2]===3&&typeof x[3]==='string'&&x[3].startsWith("'"));writes=[];b.r53PraticaRestaurar_(event('ANALISE',addr[1],3));t(()=>assert.equal(writes[0].x[0][0].rich,"'"+addr[3]));
 const zero=rt.dados().find(x=>x[0]==='ANALISE'&&x[2]===2&&x[3]==='0');writes=[];b.r53PraticaRestaurar_(event('ANALISE',zero[1],2));t(()=>assert.equal(writes[0].x[0][0].rich,"'0"));
+// 28/11/2026 (pendência da rodada 3): as chaves r53.classe0.6/7 (ANALISE 18410 a 18481) não são repostas. A fórmula do
+// plano cita a DADOS_R53, que saiu da ficha, e voltava como #REF!; na versão rápida a linha fica vazia (enxuta)
+const r53Rest=rt.dados().filter(x=>x[0]==='ANALISE'&&x[1]>=18410&&x[1]<=18481);
+t(()=>assert.equal(r53Rest.length,0,'o restaurador ainda repõe '+r53Rest.length+' células das chaves r53.classe0.6/7'));
+t(()=>assert(!rt.dados().some(x=>typeof x[3]==='string'&&x[3].includes('DADOS_R53')),'o restaurador ainda escreve fórmula que cita a DADOS_R53'));
+writes=[];t(()=>assert.equal(b.r53PraticaRestaurar_(event('ANALISE',18410,1,18481,4)),false));t(()=>assert.equal(writes.length,0,'a edição nas linhas r53 da ANALISE escreveu'));
 // etapa 4: sem montagem, só o pacote da ANALISE é descompactado
 t(()=>assert.equal(loads,1,"cargas: "+loads));t(()=>assert.equal(rt.gerar(),fs.readFileSync('apps-script/PraticaCotidiana.gs','utf8')));
 // Optional full historical model comparison, using a private baseline without publishing it.
