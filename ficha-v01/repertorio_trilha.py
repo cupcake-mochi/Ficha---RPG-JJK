@@ -5,9 +5,6 @@ from openpyxl.utils.cell import coordinate_to_tuple, get_column_letter as L
 DI = 'DADOS_INVOC'
 IV = 'INVOCAÇÕES'
 SELETOR = 'D35'
-PRINCIPAL, OPCAO, LISTA = 'D42', 'Ficha {}', 'CZ'   # 1.6: o menu da Invocação Principal e a lista dele
-NOTA_PRINCIPAL = ('Só na Trilha Invocação Principal: escolha qual ficha é a principal. As escolhas a mais dos níveis 8, '
-                  '16 e 24 da invocação valem só pra ela. O número é o da lista do conjunto, acima.')
 NOTA = ('Uma escolha é uma básica de Classe 0, uma especial normal OU um talento CE 1. '
         'Capacidades e talentos extras compartilham o limite. Invocação Principal: '
         'uma escolha nos níveis 8, 16 e 24 da entidade. Repertório do Conjunto: '
@@ -32,12 +29,7 @@ def formulas(row, nomes=None):
     attr = (f'IF(\'{IV}\'!${SELETOR[0]}${SELETOR[1:]}="Essência",'
             'IFERROR(VALUE(FICHA!$AJ$21),-1),IFERROR(VALUE(FICHA!$AB$21),-1))')
     caminho = 'FICHA!$D$11="Evocador"'
-    # 28/11/2026 (1.6): na Trilha Invocação Principal, as escolhas extras são só da ficha escolhida no menu
-    # INVOCAÇÃO PRINCIPAL (O CONJUNTO). Antes valiam pras 12.
-    trilha_p = '$DB$4="Invocação Principal"'
-    eleita = f"'{IV}'!${PRINCIPAL[0]}${PRINCIPAL[1:]}=\"{OPCAO.format(row - 1)}\""
-    sem_eleita = f"'{IV}'!${PRINCIPAL[0]}${PRINCIPAL[1:]}=\"\""
-    principal = f'AND({trilha_p},{eleita})'
+    principal = '$DB$4="Invocação Principal"'
     conjunto = '$DB$4="Múltiplas Invocações"'
     escolhido = f'OR(\'{IV}\'!$D$35="Essência",\'{IV}\'!$D$35="Inteligência")'
     valido = 'AND(atributo>=0,atributo=INT(atributo))'
@@ -53,10 +45,8 @@ def formulas(row, nomes=None):
                 f'DADOS_R53!$B$2:$B$253,"<>")+COUNTIF($FF{row}:$FH{row},"?*")')
     warning = (f'=IF($DC{r}=0,"",LET(atributo,{attr},TEXTJOIN(" · ",TRUE,'
                f'IF({caminho},"","Repertório extra exige Evocador"),'
-               f'IF(OR({trilha_p},{conjunto}),"","Trilha sem escolhas extras"),'
-               f'IF(AND({trilha_p},$DB$2<2),"Trilha exige nível 2 do invocador",""),'
-               f'IF(AND({trilha_p},{sem_eleita}),"Escolha a Invocação Principal em O CONJUNTO",""),'
-               f'IF(AND({trilha_p},NOT({sem_eleita}),NOT({eleita})),"Só a Invocação Principal recebe as escolhas extras",""),'
+               f'IF(OR({principal},{conjunto}),"","Trilha sem escolhas extras"),'
+               f'IF(AND({principal},$DB$2<2),"Trilha exige nível 2 do invocador",""),'
                f'IF(AND({conjunto},$DB$2<27),"Repertório do Conjunto: nível mínimo 27 do invocador",""),'
                f'IF(AND({conjunto},$DB$2>=27,{escolhido}=FALSE),"Escolha Essência ou Inteligência em O CONJUNTO",""),'
                f'IF(AND({conjunto},$DB$2>=27,{escolhido},{valido}=FALSE),"Atributo permanente inválido",""),'
@@ -139,50 +129,6 @@ def aplica(layout, tr):
     note('D34', NOTA_SELETOR)
     note('D35', NOTA_SELETOR)
     return plano, notas, dict(mesclas=['D34:F34', 'D35:F36', 'D37:F39'], menu=menu)
-
-
-def principal(layout):
-    """1.6 (28/11/2026): o menu INVOCAÇÃO PRINCIPAL em O CONJUNTO (D41:F44) e a lista "Ficha 1" a "Ficha 12".
-
-    Fica fora do `aplica` de propósito: o plano dele (66 caixas) é o que foi pras oficiais na PR 86."""
-    abas = {a['nome']: a for a in layout['abas']}
-    iv, di = abas[IV], abas[DI]
-    cells = {n: {c[0]: c for c in abas[n]['celulas']} for n in (IV, DI)}
-    for r in range(40, 45):
-        for c in range(4, 7):
-            if cells[IV].get(L(c) + str(r), [None, None])[1] is not None:
-                raise ValueError('Área da Invocação Principal ocupada: ' + L(c) + str(r))
-    for r in range(1, 14):
-        if cells[DI].get(LISTA + str(r), [None, None])[1] is not None:
-            raise ValueError('Lista da Invocação Principal ocupada: ' + LISTA + str(r))
-
-    def put(aba, a1, value, style=None):
-        cell = cells[aba].get(a1)
-        if cell is None:
-            cell = [a1, value, style]
-            abas[aba]['celulas'].append(cell)
-            cells[aba][a1] = cell
-        else:
-            cell[1] = value
-            if style is not None:
-                cell[2] = style
-    label, val, hint = (cells[IV][a][2] for a in ('D34', 'D35', 'D37'))
-    for r in range(41, 45):
-        for c in range(4, 7):
-            put(IV, L(c) + str(r), None, label if r == 41 else val if r == 42 else hint)
-    put(IV, 'D41', 'INVOCAÇÃO PRINCIPAL')
-    put(IV, 'D43', 'Só na Trilha Invocação Principal: as escolhas a mais dos níveis 8, 16 e 24 valem só pra esta ficha.')
-    iv['mescladas'].extend(['D41:F41', 'D42:F42', 'D43:F44'])
-    iv['menus'].append(dict(onde=PRINCIPAL, tipo='list', formula=f'{DI}!${LISTA}$2:${LISTA}$13', vazio_ok=True,
-                            mostra_seta=True, estrito=True))
-    iv.setdefault('menus_estritos', []).append(PRINCIPAL)
-    iv.setdefault('notas', {})
-    for a1 in ('D41', 'D42'):
-        iv['notas'][a1] = NOTA_PRINCIPAL
-    put(DI, LISTA + '1', 'invocação principal')
-    for n in range(1, 13):
-        put(DI, f'{LISTA}{n + 1}', OPCAO.format(n))
-    return dict(menu=PRINCIPAL, lista=f'{LISTA}2:{LISTA}13', mesclas=['D41:F41', 'D42:F42', 'D43:F44'])
 
 
 def suporte(layout, tr):
