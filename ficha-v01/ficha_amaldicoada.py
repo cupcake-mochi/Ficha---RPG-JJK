@@ -529,7 +529,9 @@ def geometria():
     # (montado antes desta aba) mostra o valor na carta (pedido do Mizuki: "o mecânico, pelo menos o valor")
     g.update({"apt_caixas": t + 1, "apt_refino": f"D{t + 2}", "apt_compradas": f"F{t + 2}", "estimulo": t + 5,
               "apt_cobrir": f"J{t + 2}", "apt_canalizar": f"L{t + 2}", "apt_reacao": f"P{t + 2}",
-              "estimulo_pericia": f"D{t + 6}", "estimulo_teste": f"J{t + 6}", "estimulo_usos": f"P{t + 6}"})
+              "estimulo_pericia": f"D{t + 6}", "estimulo_teste": f"J{t + 6}", "estimulo_usos": f"P{t + 6}",
+              # 28/11/2026 (1.5): a caixinha do voto do iniciante do Domínio Simples, na linha vazia antes do Estímulo
+              "voto_iniciante": f"T{t + 4}"})
     g["cols_apt"] = [("D", "E"), ("F", "H"), ("J", "K"), ("L", "N"), ("P", "T")]
     g["aptidoes"], lin = [], t + 8
     for k, f in _fileiras(APT_LOTE):
@@ -1173,6 +1175,9 @@ NOTAS = {
                  "ferramenta, que declara se o golpe simples usa ela. No Fundamento, nada.",
     "grupos": "Na rota de arma, três das treze categorias, diferentes entre si. A CD e a conjuração de cada Kata usam o atributo "
               "da arma dela. A Lâmina Longa acerta com Força ou Destreza, e a ficha usa o maior.",
+    "voto_iniciante": "Domínio Simples (R68): Refino 5, ou Refino 4 com o voto do iniciante. Com o voto, o Domínio Simples "
+                      "fica fixo no ponto de ativação e termina se os seus dois pés saírem dele; ao chegar a Refino 5 "
+                      "você pode abandonar o voto. Marque a caixinha se o personagem fez o voto: o aviso de Refino some.",
     "estimulo": "A Bênção de graça da Restrição Celestial sem energia: escolha uma perícia e um Teste de Resistência na criação. "
                 "Cada uso dá vantagem numa rolagem de um dos dois; 1 por cena, 2 com a Lapidação em 10.",
     "conjuracao": "d20 + o atributo da técnica + maestria. Vem da FICHA.",
@@ -1715,6 +1720,10 @@ def aba(layout, tr):
     assert G["apt_canalizar"] == f.caixa(*cx[3], t, f'=UPPER({ROT("graça 2")})',
                                  f'="+"&IF({REF}>=9,4,IF({REF}>=6,3,IF({REF}>=3,2,1)))&IF({REF}>=10,"d6","d4")&" em arma ou desarmado"', "val", NOTAS["apt_canalizar"])
     assert G["apt_reacao"] == f.caixa(*cx[4], t, f'=UPPER({ROT("reação")})', f'="RD "&FLOOR(1.5*{REF},1)&" por 2 PE"', "val", NOTAS["apt_reacao"])
+    # 28/11/2026 (1.5): o voto do iniciante (R68, Domínio Simples). Marcado, a aptidão vale com Refino 4.
+    f.add("rot", "D", G["estimulo"] - 1, "S", G["estimulo"] - 1,
+          "DOMÍNIO SIMPLES COM O VOTO DO INICIANTE · fixo no ponto de ativação; vale com Refino 4", NOTAS["voto_iniciante"])
+    assert f.add("cel", "T", G["estimulo"] - 1, "T", G["estimulo"] - 1, False) == G["voto_iniciante"]
     # a linha do Estímulo Muscular: a perícia e o Teste de Resistência escolhidos na criação, e os usos
     t = G["estimulo"]
     sem_en = lambda txt: f'=IF({ROTA}=4,"{txt}","—")'

@@ -266,7 +266,9 @@ _PERSONAGEM = b47_personagem.aplica(LAYOUT, dict(
     abas={'forma':'DADOS_FORMAS','aptidao':'DADOS_APTIDOES','talento':'DADOS_TALENTOS'},
     # Etapa 5 da versão rápida (26/11/2026): Forma custom saiu; as vagas ficam em branco no mesmo lugar.
     leves=('forma',),
-    chave_aviso_uso=lambda grupo,n: f'aviso.personagem.{grupo}.{n}'))
+    chave_aviso_uso=lambda grupo,n: f'aviso.personagem.{grupo}.{n}',
+    # 28/11/2026 (1.5): a caixinha do voto do iniciante deixa o Domínio Simples valer com Refino 4
+    verificacoes={'voto_iniciante': "('FICHA AMALDIÇOADA'!$"+_FAM['G']['voto_iniciante'][0]+"$"+_FAM['G']['voto_iniciante'][1:]+"=TRUE)"}))
 import entidades_custom
 _ENTIDADES = entidades_custom.aplica(LAYOUT, dict(
     inv=_FIV, capacidades=_PCD_CONTRATO['capacidades'],
