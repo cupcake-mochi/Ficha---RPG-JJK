@@ -49,6 +49,10 @@ def aplica(layout):
         raise SystemExit(f"analise_enxuta: {len(cheias)} chave(s) omitível(is) com valor ou célula, ex.: {cheias[:3]}")
     if not tirar:
         raise SystemExit("analise_enxuta: nenhuma linha em branco para tirar; a versão rápida mudou?")
+    # a última linha precisa continuar com chave: o Apps Script cria analise.estado em getLastRow() + 1, e a PR 143 do
+    # bot lê as 40 últimas linhas da grade (revisão do 1.1, 28/11/2026)
+    if max(tirar) == max(r for r, l in linhas.items() if "A" in l):
+        raise SystemExit("analise_enxuta: a última linha da ANALISE ficaria vazia")
     fora = {id(linhas[r][c]) for r in tirar for c in linhas[r]}
     estilo = linhas[tirar[0]]["A"][2]
     aba["celulas"] = [c for c in aba["celulas"] if id(c) not in fora]

@@ -55,6 +55,13 @@ class AnaliseEnxuta(unittest.TestCase):
         with self.assertRaises(SystemExit):
             E.aplica(lay)
 
+    def test_a_ultima_linha_nao_fica_vazia(self):
+        lay = layout(*BASE[:-1])   # sem a linha da Prática no fim: a última vira a r53.montagem.esquema
+        lay2 = layout(*BASE[:-2])  # a última é a r53.feitico.1.classe, omitível
+        E.aplica(lay)
+        with self.assertRaises(SystemExit):
+            E.aplica(lay2)
+
     def test_nao_aplica_duas_vezes(self):
         lay = layout(*BASE)
         E.aplica(lay)
