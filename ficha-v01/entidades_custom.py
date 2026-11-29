@@ -61,6 +61,12 @@ def faixa(c1, r1, c2, r2, sheet=NOME):
     return ref(coord(r1, c1), sheet) + ':$' + L(c2) + '$' + str(r2)
 
 
+def repetido(cn, nomes, livro, kind):
+    """O problema do cadastro: só o nome repetido (no livro ou noutro cadastro do mesmo tipo), sem maiúscula."""
+    conta = f'COUNTIF({nomes},{criterio(cn)})+COUNTIF({livro},{criterio(cn)})'
+    return f'=IF({cn}="","",IF({conta}>1,"Nome repetido no livro ou noutro cadastro: este {kind} fica fora do menu",""))'
+
+
 def cartao(kind, n, inicio):
     """Endereços de um cartão na CONFIGURAÇÃO, pelo molde do protótipo (pares lado a lado)."""
     r, c = inicio + (n - 1) // 2 * PASSO, 2 if n % 2 else 10
@@ -161,8 +167,10 @@ def aplica(layout, contexto):
             d(r, c, v)
     livro_tipos_nomes = faixa(TC['nome'], 2, TC['nome'], nbt + 1)
     for c, h in [(TR['reg'], 'registro'), (TR['nome'], 'nome'), (TR['vida'], 'vida'),
-                 (TR['talisma'], 'talismã'), (TR['reserva_pe'], 'reserva de PE'), (TR['efeito'], 'descrição')]:
+                 (TR['talisma'], 'talismã'), (TR['reserva_pe'], 'reserva de PE'), (TR['efeito'], 'descrição'),
+                 (TR['erro'], 'problema')]:
         d(1, c, h)
+    nomes_t = faixa(TR['nome'], 2, TR['nome'], tipos + 1)
     for g in regs_t:
         r, dst = g['n'] + 1, nbt + g['n'] + 1
         d(r, TR['reg'], g['n'])
@@ -174,7 +182,10 @@ def aplica(layout, contexto):
             d(r, TR[key], f'=IF(ISBLANK({rr}),"",{rr})')
         cn = coord(r, TR['nome'])
         valido = coord(dst, TC['nome'])
-        d(dst, TC['nome'], f'=IF({cn}<>"",{cn},"")')
+        # 28/11/2026 (1.7, "recusa"): nome igual a um tipo do livro, ou a outro cadastro, fica fora do menu e avisa no
+        # cartão. Antes o menu mostrava o nome duas vezes e a ficha sempre achava o do livro.
+        d(r, TR['erro'], repetido(cn, nomes_t, livro_tipos_nomes, 'tipo'))
+        d(dst, TC['nome'], f'=IF(AND({cn}<>"",{coord(r, TR["erro"])}=""),{cn},"")')
         for key, col, liga in [('vida', TC['vida'], VIDA[1]), ('talisma', TC['talisma'], TALISMA[1]),
                                ('reserva_pe', TC['domada'], RESERVA[1])]:
             cv = coord(r, TR[key])
@@ -194,8 +205,9 @@ def aplica(layout, contexto):
             d(r, c, f'=IF(ISBLANK({src}),"",{src})')
     livro_tal_nomes = faixa(LC['nome'], 2, LC['nome'], nbl + 1)
     for c, h in [(LR['reg'], 'registro'), (LR['nome'], 'nome'), (LR['categoria'], 'categoria de efeito'),
-                 (LR['efeito'], 'efeito')]:
+                 (LR['efeito'], 'efeito'), (LR['erro'], 'problema')]:
         d(1, c, h)
+    nomes_l = faixa(LR['nome'], 2, LR['nome'], talentos + 1)
     for g in regs_l:
         r, dst = g['n'] + 1, nbl + g['n'] + 1
         d(r, LR['reg'], g['n'])
@@ -208,7 +220,8 @@ def aplica(layout, contexto):
         cn, cc = coord(r, LR['nome']), coord(r, LR['categoria'])
         valido = coord(dst, LC['nome'])
         # Sem os avisos, o talento só entra nos menus com NOME e CATEGORIA (o menu da categoria só aceita 1, 2 ou 3).
-        d(dst, LC['nome'], f'=IF(AND({cn}<>"",{cc}<>""),{cn},"")')
+        d(r, LR['erro'], repetido(cn, nomes_l, livro_tal_nomes, 'talento'))
+        d(dst, LC['nome'], f'=IF(AND({cn}<>"",{cc}<>"",{coord(r, LR["erro"])}=""),{cn},"")')
         d(dst, LC['ce'], f'=IF({valido}="",0,IFERROR(VALUE({cc}&""),0))')
         d(dst, LC['faz'], f'=IF({valido}="","",{coord(r, LR["efeito"])})')
         d(dst, LC['trilha'], f'=IF(AND({valido}<>"",{coord(dst, LC["ce"])}=1),{valido},"")')
@@ -335,7 +348,14 @@ def aplica(layout, contexto):
         box(r + off, c, rotulo, ec=c + 5, kind='rotulo', note=note)
         box(r + off + 1, c, er=r + ate, ec=c + 5, kind='texto', note=note)
 
+    def rodape(g, sheet_col):
+        r, c = g['r'], g['c']
+        rr = ref(coord(g['n'] + 1, sheet_col), NOME)
+        box(r + 26, c, f'=IF({rr}="","","⚠ "&{rr})', er=r + 27, ec=c + 5, kind='nota',
+            note='Nome igual a um do livro ou a outro cadastro: o cadastro fica fora dos menus da ficha.')
+
     for g in regs_t:
+        rodape(g, TR['erro'])
         cabeca(g, 'TIPO DE ENTIDADE')
         campo(g, 5, 'VIDA', 'vida', 'Em branco usa a vida normal da entidade. Corpo de criação usa 4 + Constituição '
               'por nível após o primeiro.')
@@ -345,6 +365,7 @@ def aplica(layout, contexto):
         area(g, 16, 'DESCRIÇÃO', 24, 'Texto livre do tipo: corpo, natureza, efeito e requisitos. Aparece na nota do '
              'seletor TIPO da invocação; não cria automações.')
     for g in regs_l:
+        rodape(g, LR['erro'])
         cabeca(g, 'TALENTO · ENTIDADE')
         campo(g, 5, 'CATEGORIA DE EFEITO', 'categoria', 'Obrigatória para o talento entrar nos menus. Conferida com o teto '
               'de cada ganho; as escolhas da Trilha aceitam só a Categoria 1.')

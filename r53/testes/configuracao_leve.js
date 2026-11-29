@@ -4,7 +4,7 @@
 //  - as seções 06, 07 e 09 vazias (só o título e a nota), sem fórmula, menu ou caixinha;
 //  - nenhuma fórmula ou menu, em aba nenhuma, lendo essas seções;
 //  - o catálogo por dono (DADOS_MELHORIAS, colunas 40 a 63) fora, e as linhas custom de Formas em branco;
-//  - as entidades em lista simples: sem BASE DO LIVRO, MESTRE VIU nem aviso; a DADOS_ENTIDADES lê só os campos que ficam;
+//  - as entidades em lista simples: sem BASE DO LIVRO nem MESTRE VIU, e só o aviso do nome repetido (1.7, 28/11); a DADOS_ENTIDADES lê só os campos que ficam;
 //  - as chaves da ANALISE dessas seções no mesmo lugar, em branco.
 // Uso: node r53/testes/configuracao_leve.js (da raiz do repositório).
 const vm = require('vm'), fs = require('fs'), assert = require('assert');
@@ -76,7 +76,12 @@ for (const [n, nome] of Object.entries(ENTIDADES)) {
   for (const sai of ['BASE DO LIVRO', 'MESTRE VIU', 'DEFINIÇÃO', 'REQUISITOS'])
     eq(vals.filter(v => v[2] === sai).length, 0, `seção ${n} ainda tem ${sai}`);
   eq(vals.filter(v => typeof v[2] === 'boolean').length, 0, `seção ${n} ainda tem caixinha`);
-  eq(vals.filter(v => formula(v[2])).length, 0, `seção ${n} ainda tem fórmula (o aviso saiu)`);
+  // 28/11/2026 (1.7): o aviso voltou só pro nome repetido no livro ou noutro cadastro, um por cartão, lido da
+  // DADOS_ENTIDADES (coluna "problema"). Nenhuma outra fórmula na seção.
+  const fs_ = vals.filter(v => formula(v[2]));
+  eq(fs_.length, n === '12' ? cap.tipo_entidade : cap.talento_entidade, `seção ${n}: um aviso por cartão, e nada mais`);
+  ok(fs_.every(v => /^=IF\('?DADOS_ENTIDADES'?!\$[A-Z]+\$\d+="","","⚠ "&'?DADOS_ENTIDADES'?!\$[A-Z]+\$\d+\)$/.test(v[2])),
+    `seção ${n}: fórmula que não é o aviso do nome repetido`);
 }
 const lidas = n => new Set(leituras.filter(x => x[0] === 'DADOS_ENTIDADES' && naFaixa(x[2], n)).map(x => x[0] + x[1]));
 eq(lidas(12).size, cap.tipo_entidade * 5, 'DADOS_ENTIDADES lê mais (ou menos) que nome, vida, talismã, reserva e descrição');
