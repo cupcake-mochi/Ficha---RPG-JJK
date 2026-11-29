@@ -301,6 +301,34 @@ def talentos_gratis(fam, cfg):
     return linhas
 
 
+def acrescenta_no_fim(layout, linhas_an, novas):
+    """28/11/2026: chave nova vai depois de tudo, inclusive das linhas da Prática Cotidiana, para nenhuma chave antiga
+    mudar de linha (a ficha enxuta guarda as vazias no mesmo lugar, e as oficiais são migradas por linha). O formato
+    não muda: nenhuma chave antiga mudou de sentido."""
+    a = next(x for x in layout["abas"] if x["nome"] == NOME)
+    estilo = next(v[2] for v in a["celulas"] if v[0] == "A2")
+    ultima = max(int("".join(ch for ch in v[0] if ch.isdigit())) for v in a["celulas"])
+    for r, (k, v, c, p) in enumerate(novas, ultima + 1):
+        endereco = '="' + c.replace('"', '""') + '"' if c.startswith("'") else c
+        a["celulas"] += [[f"A{r}", k, estilo], [f"B{r}", v, estilo], [f"C{r}", endereco, estilo], [f"D{r}", p, estilo]]
+    a["linhas"] = ultima + len(novas)
+    if linhas_an is not None:
+        linhas_an.extend(novas)
+    return ultima + 1
+
+
+def voto_iniciante(layout, fam, mover):
+    """28/11/2026 (1.5 no bot): a caixinha do voto do iniciante (FICHA AMALDIÇOADA, Domínio Simples com Refino 4).
+    Caixinha sai 1 ou 0, como os treinos. A chave entra depois do `extensoes_custom.deslocar`, que já desceu as linhas
+    da FICHA AMALDIÇOADA: o endereço do G passa pelo mesmo mapa (`mover`), e tem de cair na caixinha."""
+    a1 = mover(fam["G"]["voto_iniciante"])
+    aba = next(x for x in layout["abas"] if x["nome"] == "FICHA AMALDIÇOADA")
+    if not any(c[0] == a1 and c[1] is False for c in aba["celulas"]):
+        raise SystemExit(f"analise: a caixinha do voto do iniciante não está em FICHA AMALDIÇOADA!{a1}")
+    ref = _ref("FICHA AMALDIÇOADA", a1)
+    return [["aptidao.voto_iniciante", f'=N({ref})&""', ref.replace("$", ""), "entrada"]]
+
+
 def aba(layout, tr):
     """a aba inteira: oculta, sem cor própria (a da folha), quatro colunas e uma linha por informação"""
     neutro = [["Roboto", 12, "000000", False, False], "FFFFFF", None, None, None]

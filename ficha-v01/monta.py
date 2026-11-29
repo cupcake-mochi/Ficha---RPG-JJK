@@ -426,6 +426,10 @@ import pratica_cotidiana
 _PRATICA = pratica_cotidiana.aplica(LAYOUT, _R53, _AN)
 import conjuracao_integridade
 _CONJURACAO = conjuracao_integridade.aplica(LAYOUT, _R53)
+# 28/11/2026 (1.5 no bot): o voto do iniciante na ANALISE, no fim de tudo (depois da Prática), antes da enxuta
+_VOTO_LINHA = analise.acrescenta_no_fim(LAYOUT, _AN['linhas'], analise.voto_iniciante(
+    LAYOUT, _FAM, lambda a1: extensoes_custom.coord("FICHA AMALDIÇOADA", a1)))
+print(f"a ANALISE: aptidao.voto_iniciante na linha {_VOTO_LINHA}")
 # 28/11/2026 (1.1 do pente final): a ANALISE enxuta. As linhas que a versão rápida manda sempre em branco ficam vazias
 # no mesmo lugar, e a primeira ganha a marca formato.enxuta. Vem depois de tudo que escreve na ANALISE. Ver analise_enxuta.py
 import analise_enxuta
