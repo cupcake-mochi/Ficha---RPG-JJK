@@ -31,7 +31,7 @@ var ABAS_DOS_DANOS = [
     "paleta_fixa":true,
     "caixas":[],
     "depois":"GLOSSÁRIO",
-    "geracao":"9cc61e7f7753c3c5",
+    "geracao":"faed6993fb22d030",
     "arquivo":"Danos.gs"
   }
 ];
