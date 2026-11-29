@@ -383,3 +383,37 @@ colunas.
 **Quem mexer nas fórmulas da ANALISE depois disto** (preparador, coluna nova): escreva a fórmula na coluna B e rode o
 menu Bot > Exportar para o bot. O menu junta as fórmulas vivas aos modelos antes de exportar; a caixa da CARTEIRA não
 junta. Chave nova no fim da aba: o modelo entra pelo mesmo caminho.
+
+## Ficha enxuta · formato 13 mantido (28/11/2026)
+
+Na versão rápida, 11.202 das 18.499 chaves saem sempre em branco: os cartões `r53.*`, as Melhorias, Formas e
+Restrições custom e os avisos delas, e base / mestre viu / definição / requisitos do tipo e do talento de entidade. A
+ficha enxuta (`ficha-v01/analise_enxuta.py`, PR 167) deixa essas linhas **vazias por inteiro, no mesmo lugar**.
+
+- **Nenhuma linha anda.** Os pedaços do Apps Script, os planos das oficiais que citam linha e o A1:B8 que o bot lê
+  continuam iguais.
+- **A marca:** a primeira linha esvaziada (a 6878) ganha `formato.enxuta` = `Sim`, parte `cabeçalho`, sem célula.
+- **A lista do que pode sumir** é a regex `OMITIVEIS`, a mesma do bot (`ficha_esquema.OMITIVEIS`, RPG---BOT). Uma linha
+  em branco fora dela fica com a chave. Uma chave da lista com valor ou célula para a geração.
+- **A última linha da aba nunca fica vazia:** o Apps Script cria `analise.estado` em `getLastRow() + 1`.
+- **O formato continua 13:** nenhuma chave mudou de sentido. Quem não tem a marca é ficha completa, como antes.
+
+**O que o bot faz:** ao achar a marca, repõe as chaves vazias com valor em branco
+(`ficha_leitor.completar_enxuta`, PR 145 do RPG---BOT). O bot que está no ar não sabe disso e lê a ficha enxuta como
+exportação incompleta. Por isso **nenhuma cópia enxuta sai antes do deploy do bot com a PR 145**.
+
+**O restaurador da Prática Cotidiana** (`r53/pratica_cotidiana_runtime.js`) não repõe mais as 72 linhas
+`r53.classe0.6/7` (ANALISE 18410 a 18481). A fórmula guardada no plano cita a `DADOS_R53`, que saiu da ficha, e voltava
+como `#REF!`, desfazendo a enxuta nessas linhas.
+
+## Voto do iniciante · formato 13 mantido (28/11/2026)
+
+Uma chave nova, **no fim da aba**, depois das linhas da Prática Cotidiana. Nenhuma chave antiga muda de linha nem de
+sentido.
+
+| chave | parte | o que é |
+|---|---|---|
+| `aptidao.voto_iniciante` | entrada | a caixinha do voto do iniciante (FICHA AMALDIÇOADA, linha vazia antes do Estímulo): `1` marcada, `0` não |
+
+Marcada, o Domínio Simples vale com Refino 4 (R68: "Refino 5, ou Refino 4 com o voto do iniciante"). A chave não tem
+número de posição: `aptidao.1..12` seguem sendo as doze aptidões. Ficha sem a chave (mais velha): o bot lê como `0`.
